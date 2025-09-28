@@ -1,0 +1,4003 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموسوعة المدرسية اسلامية رابع اعدادي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+            transition: all 0.5s ease-in-out;
+            background-color: #161b22;
+        }
+        .stage-silver {
+            background-color: #c0c0c0;
+            color: #000;
+        }
+        .stage-silver .btn-option, .stage-silver .timer {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+        .stage-gold {
+            background-color: #ffd700;
+            color: #000;
+        }
+        .stage-gold .btn-option, .stage-gold .timer {
+            background-color: #ffe87c;
+            color: #000;
+        }
+        .stage-diamond {
+            background-color: #b9f2ff;
+            color: #000;
+        }
+        .stage-diamond .btn-option, .stage-diamond .timer {
+            background-color: #e0faff;
+            color: #000;
+        }
+        .btn-start, .btn-restart, .btn-back, .btn-undo {
+            padding: 1rem 2.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            background-color: #238636;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .btn-start:disabled, .btn-undo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-start:hover:not(:disabled), .btn-restart:hover, .btn-back:hover, .btn-undo:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-option {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.75rem;
+            border: 2px solid #555;
+            text-align: right;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+            background-color: #21262d;
+            color: #c9d1d9;
+        }
+        .btn-option:hover {
+            transform: translateY(-2px);
+            border-color: #8b949e;
+        }
+        .correct {
+            background-color: #238636 !important;
+            color: #fff !important;
+        }
+        .incorrect {
+            background-color: #da3633 !important;
+            color: #fff !important;
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.5s;
+        }
+        .stage-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .info-item {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .sound-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: #21262d;
+            border: 2px solid #30363d;
+            color: #c9d1d9;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .json-input-container {
+            margin-top: 1.5rem;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background-color: #21262d;
+        }
+        .json-input-container label {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 20;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            background-color: #161b22;
+            margin: 15% auto;
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+        .chapter-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+        .chapter-card-1 { background-color: #fca5a5; }
+        .chapter-card-2 { background-color: #fed7aa; }
+        .chapter-card-3 { background-color: #fde68a; }
+        .chapter-card-4 { background-color: #d9f99d; }
+        .chapter-card-5 { background-color: #a7f3d0; }
+        .chapter-card-6 { background-color: #bae6fd; }
+        .chapter-card-7 { background-color: #bfdbfe; }
+        .chapter-card-8 { background-color: #c4b5fd; }
+        .chapter-card-9 { background-color: #e9d5ff; }
+        .chapter-card-10 { background-color: #fbcfe8; }
+        .intro-text-silver {
+            color: #d1d5db;
+            font-weight: normal;
+        }
+        .intro-desc-silver {
+            color: #fcd34d;
+            font-weight: 700;
+        }
+        .puzzle-container {
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 1rem;
+        }
+        .puzzle-question {
+            background-color: #374151;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .puzzle-answer-box {
+            height: 4rem;
+            font-size: 1.5rem;
+            background-color: #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            text-align: right;
+            color: #000000;
+            outline: none;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+        .puzzle-answer-box:focus {
+            border-color: #4299e1;
+        }
+        .check-btn {
+            background-color: #f6ad55;
+            color: #fff;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        .check-btn:hover {
+            background-color: #dd6b20;
+        }
+        .status-box {
+            background-color: #90cdf4;
+            color: #2d3748;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        .letter-btn {
+            background-color: #4ade80;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: transform 0.1s, opacity 0.5s;
+            min-width: 60px;
+        }
+        .letter-btn:hover {
+            transform: scale(1.05);
+        }
+        .letter-btn.used {
+            opacity: 0.0;
+            pointer-events: none;
+        }
+        .segments-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+        .space-btn {
+            background-color: #a0aec0;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.2s;
+        }
+        .space-btn:hover {
+            background-color: #718096;
+        }
+        .millionaire-container {
+            background: linear-gradient(to bottom, #001f3f, #000d1a);
+            color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 20px rgba(0, 128, 255, 0.5);
+            width: 100%;
+            text-align: center;
+        }
+        .millionaire-question-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .millionaire-option-btn {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.2rem;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .millionaire-option-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        .millionaire-options.correct { background-color: #238636; border-color: #238636; }
+        .millionaire-options.incorrect { background-color: #da3633; border-color: #da3633; }
+        .millionaire-options-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+        .millionaire-level-list {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-family: 'Tajawal', sans-serif;
+            margin-top: 1rem;
+            list-style: none;
+            padding: 0;
+        }
+        .millionaire-level-list li {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            width: 150px;
+            text-align: right;
+        }
+        .millionaire-level-list li.current {
+            background-color: #ffd700;
+            color: #000;
+            font-weight: bold;
+        }
+        .millionaire-help-icon {
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .millionaire-help-icon:hover {
+            transform: scale(1.1);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-help-icon.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <audio id="sound-correct" src="https://c.top4top.io/m_35291r2sw1.mp3" preload="auto"></audio>
+    <audio id="sound-incorrect" src="https://d.top4top.io/m_3529ezyds2.mp3" preload="auto"></audio>
+    <audio id="sound-transition" src="https://f.top4top.io/m_35293slse1.mp3" preload="auto"></audio>
+    <button id="sound-toggle-btn" class="sound-btn">إيقاف الصوت</button>
+
+    <div id="app" class="container">
+        <!-- Main content will be dynamically generated here -->
+    </div>
+
+    <!-- Modal for messages -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="hideMessageModal()">&times;</span>
+            <p id="modalMessage" class="text-xl"></p>
+        </div>
+    </div>
+    
+    <!-- Modal for surprise content -->
+    <div id="surpriseModal" class="modal">
+        <div class="modal-content text-white">
+            <span class="close-btn" onclick="hideSurpriseModal()">&times;</span>
+            <div id="surpriseContent" class="text-xl text-center"></div>
+        </div>
+    </div>
+
+    <!-- Modal for lifelines -->
+    <div id="lifelineModal" class="modal">
+        <div class="modal-content text-white text-right">
+            <span class="close-btn" onclick="hideLifelineModal()">&times;</span>
+            <h2 id="lifelineTitle" class="text-2xl font-bold mb-4"></h2>
+            <div id="lifelineBody" class="text-lg"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const app = document.getElementById('app');
+            const soundCorrect = document.getElementById('sound-correct');
+            const soundIncorrect = document.getElementById('sound-incorrect');
+            const soundTransition = document.getElementById('sound-transition');
+            const soundToggleBtn = document.getElementById('sound-toggle-btn');
+            const messageModal = document.getElementById('messageModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const surpriseModal = document.getElementById('surpriseModal');
+            const surpriseContentEl = document.getElementById('surpriseContent');
+            const lifelineModal = document.getElementById('lifelineModal');
+            const lifelineTitle = document.getElementById('lifelineTitle');
+            const lifelineBody = document.getElementById('lifelineBody');
+            
+            let soundsEnabled = true;
+            let currentStage = 'silver';
+            let totalScore = 0;
+            let wrongAttempts = 0;
+            let questionsUsed = new Set();
+            let timerInterval;
+            let currentQuestionSet;
+            let encyclopediaQuestions = [];
+            let encyclopediaIndex = 0;
+            let currentTrueFalseQuestions = [];
+            let trueFalseIndex = 0;
+            let trueFalseScore = 0;
+            let puzzleQuestions = [];
+            let puzzleScore = 0;
+            let puzzleAnswers = [];
+            let answeredQuestionIndices = new Set();
+            let currentUsedButtons = [];
+            let puzzleLevel = 1;
+
+            let millionaireQuestions = [];
+            let millionaireQuestionIndex = 0;
+            let millionaireCurrentAmount = 0;
+            let safeAmount = 0;
+            let used5050 = false;
+            let usedCallFriend = false;
+            let usedAudience = false;
+            let isQuestionLocked = false;
+
+            const millionaireAmounts = [
+                "100", "200", "300", "500", "1,000",
+                "2,000", "4,000", "8,000", "16,000", "32,000",
+                "64,000", "125,000", "250,000", "500,000", "1,000,000"
+            ];
+
+            const surpriseContent = [
+                { type: "fact", content: "قلب الروبيان يقع في رأسه." },
+                { type: "joke", content: "لماذا لم يذهب الكرسي إلى المدرسة؟ لأنه كرسي وكسول! 😂" },
+                { type: "image", content: "اكتشف روعة الفضاء، فالمعرفة لا حدود لها.", image: "https://i.ibb.co/6P01J2F/space.png" },
+                { type: "fact", content: "الفيل هو الحيوان الوحيد الذي لا يستطيع القفز." },
+                { type: "joke", content: "ماذا قال البحر عندما رأى البحر الآخر؟ لا شيء، فقط لوّح له بيديه. 👋" },
+                { type: "image", content: "لكل مشكلة حل، كن مبتكراً.", image: "https://i.ibb.co/YyY7y25/problem-solution.png" },
+                { type: "fact", content: "يوجد أكثر من 1,400 نوع من الخفافيش في العالم." },
+                { type: "joke", content: "ماذا تفعل النملة عندما تضعف؟ تأخذ فيتامين نون." },
+                { type: "story", title: "قصة مضحكة", content: "كان الأستاذ يشرح لطلابه كيف أن الوراثة تحدد شكل الإنسان، فقال: 'ألا ترون يا أولاد أنكم تشبهون آباءكم؟' صرخ أحد التلاميذ: 'يا أستاذ، أبي أصلع!' فضحك الجميع." },
+                { type: "story", title: "قصة واقعية", content: "تحدث قصة حقيقية عن عامل نظافة في إحدى الدول الفقيرة، كان يعمل بجد طوال حياته ليدخر المال. في يوم من الأيام، وجد حقيبة مليئة بالذهب والمجوهرات، ولكنه لم يتردد في تسليمها للشرطة. بعدها بفترة، عاد صاحب الحقيبة الغني وشكره وأعطاه مكافأة كبيرة غيرت حياته وحياة عائلته." },
+                { type: "image", content: "ابتسم فالحياة أجمل بابتسامتك.", image: "https://i.ibb.co/3s6xW1T/happy.png" }
+            ];
+            let usedSurpriseContentIndices = new Set();
+
+            const stages = {
+                silver: {
+                    title: "المرحلة الفضية",
+                    points: 50,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-silver'
+                },
+                gold: {
+                    title: "المرحلة الذهبية",
+                    points: 100,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-gold'
+                },
+                diamond: {
+                    title: "المرحلة الماسية",
+                    points: 200,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-diamond'
+                }
+            };
+
+            const chapters = [
+                { id: 1, name: "الفصل الأول", color: "fca5a5" },
+                { id: 2, name: "الفصل الثاني", color: "fed7aa" },
+                { id: 3, name: "الفصل الثالث", color: "fde68a" },
+                { id: 4, name: "الفصل الرابع", color: "d9f99d" },
+                { id: 5, name: "الفصل الخامس", color: "a7f3d0" },
+                
+            ];
+            // بداية الأسئلة الافتراضية
+            const defaultQuestions = [
+                // بداية أسئلة الفصل الأول
+                {
+                    id: 1,
+                      "silver": [
+    {
+      "q": "ما هو تعريف التفخيم في أحكام التلاوة؟",
+      "options": ["تنحيف الحرف", "تسمين الحرف وتغليظه", "إدغام الحرف", "إخفاء الحرف"],
+      "correct": "تسمين الحرف وتغليظه"
+    },
+    {
+      "q": "متى ترد الراء مفخمة؟",
+      "options": ["إذا كانت مكسورة", "إذا كانت مضمومة", "إذا كانت ساكنة وقبلها ياء", "إذا كانت مرققة"],
+      "correct": "إذا كانت مضمومة"
+    },
+    {
+      "q": "ما معنى كلمة 'مقمحون' في سورة يس؟",
+      "options": ["رافعون الرؤوس مع غض البصر", "ساجدون لله", "جالسون على الأرض", "واقفون للصلاة"],
+      "correct": "رافعون الرؤوس مع غض البصر"
+    },
+    {
+      "q": "ما هو المقصود بـ 'الإمام المبين' في سورة يس؟",
+      "options": ["القرآن الكريم", "اللوح المحفوظ", "النبي محمد", "جبريل عليه السلام"],
+      "correct": "اللوح المحفوظ"
+    },
+    {
+      "q": "ما معنى 'تطيرنا' في قصة أهل القرية؟",
+      "options": ["فرحنا بكم", "تشاءمنا بكم", "استبشرنا بكم", "استقبلناكم"],
+      "correct": "تشاءمنا بكم"
+    },
+    {
+      "q": "ما هي علامة الوقف التي تفيد لزوم الوقف؟",
+      "options": ["م", "لى", "ج", "ص"],
+      "correct": "م"
+    },
+    {
+      "q": "كم عدد المرسلين الذين أرسلوا إلى أهل القرية أولاً؟",
+      "options": ["واحد", "اثنان", "ثلاثة", "أربعة"],
+      "correct": "اثنان"
+    },
+    {
+      "q": "ما هو رد أهل القرية على المرسلين؟",
+      "options": ["استجابوا لدعوتهم", "كذبوا المرسلين", "طلبوا المزيد من الوقت", "هربوا من القرية"],
+      "correct": "كذبوا المرسلين"
+    },
+    {
+      "q": "من هو الرجل الذي جاء من أقصى المدينة؟",
+      "options": "رجل مؤمن نصح قومه",
+      "correct": "رجل مؤمن نصح قومه"
+    },
+    {
+      "q": "ما هو مصير أهل القرية؟",
+      "options": ["غفر الله لهم", "هلكوا بصيحة واحدة", "استمروا في كفرهم", "هاجروا إلى قرية أخرى"],
+      "correct": "هلكوا بصيحة واحدة"
+    },
+    {
+      "q": "ما هي السورة التي بدأت بـ 'يس'؟",
+      "options": ["سورة الفاتحة", "سورة البقرة", "سورة يس", "سورة الكهف"],
+      "correct": "سورة يس"
+    },
+    {
+      "q": "ما معنى 'يس' حسب التفسير؟",
+      "options": ["يا إنسان", "يا محمد", "يا رب", "يا قوم"],
+      "correct": "يا إنسان"
+    },
+    {
+      "q": "ما هو الحكم الشرعي للنجش؟",
+      "options": ["مباح", "مكروه", "حرام", "واجب"],
+      "correct": "حرام"
+    },
+    {
+      "q": "ما معنى 'لا تَدَابَرُوا' في الحديث؟",
+      "options": ["لا تتشاجروا", "لا تتباعدوا", "لا تهاجروا", "لا تتكلموا"],
+      "correct": "لا تتباعدوا"
+    },
+    {
+      "q": "ما هو مقياس التفاضل في الإسلام؟",
+      "options": ["المال", "النسب", "التقوى", "الجنس"],
+      "correct": "التقوى"
+    },
+    {
+      "q": "من هو والد يعقوب عليه السلام؟",
+      "options": ["إبراهيم", "إسحاق", "يوسف", "إسماعيل"],
+      "correct": "إسحاق"
+    },
+    {
+      "q": "كم عدد أبناء يعقوب عليه السلام؟",
+      "options": ["10", "12", "7", "5"],
+      "correct": "12"
+    },
+    {
+      "q": "ما هو سبب حزن يعقوب عليه السلام؟",
+      "options": ["فقدان ماله", "مرضه", "فراق ابنه يوسف", "كفر قومه"],
+      "correct": "فراق ابنه يوسف"
+    },
+    {
+      "q": "أين دفن يعقوب عليه السلام؟",
+      "options": ["في مصر", "في العراق", "في فلسطين", "في الشام"],
+      "correct": "في فلسطين"
+    },
+    {
+      "q": "ما هي الغاية من خلق الإنسان؟",
+      "options": ["العبادة", "الاستخلاف في الأرض", "التكاثر", "العمارة"],
+      "correct": "الاستخلاف في الأرض"
+    },
+    {
+      "q": "ما هي أنواع التربية التي يحتاجها الإنسان؟",
+      "options": ["التربية العقلية فقط", "التربية الخلقية فقط", "التربية العقلية والخلقية", "التربية البدنية"],
+      "correct": "التربية العقلية والخلقية"
+    },
+    {
+      "q": "ما هو تعريف الشكر؟",
+      "options": ["الاعتراف بالنعمة", "كفران النعمة", "إهمال النعمة", "الاستخفاف بالنعمة"],
+      "correct": "الاعتراف بالنعمة"
+    },
+    {
+      "q": "ما هو جزاء الشكر؟",
+      "options": ["زيادة النعم", "نقصان النعم", "زوال النعم", "استبدال النعم"],
+      "correct": "زيادة النعم"
+    },
+    {
+      "q": "كم عدد أقسام الشكر؟",
+      "options": ["قسمان", "ثلاثة أقسام", "أربعة أقسام", "خمسة أقسام"],
+      "correct": "ثلاثة أقسام"
+    },
+    {
+      "q": "ما هو شكر الجوارح؟",
+      "options": ["استعمالها في المعاصي", "استعمالها في الطاعات", "إهمالها", "كفرانها"],
+      "correct": "استعمالها في الطاعات"
+    },
+    {
+      "q": "ما هو سبب دمار الأمم حسب القرآن؟",
+      "options": ["كفران النعم", "شكر النعم", "الاستخفاف بالنعم", "إهمال النعم"],
+      "correct": "كفران النعم"
+    },
+    {
+      "q": "ما هي الصفة الملازمة للرسول الكريم؟",
+      "options": ["القوة", "الجمال", "خلق عظيم", "الغنى"],
+      "correct": "خلق عظيم"
+    },
+    {
+      "q": "ما هو رد الملائكة عندما أخبرهم الله بخلق خليفة؟",
+      "options": ["استبشروا", "استغفروا", "تعجبوا", "سألوا عن الحكمة"],
+      "correct": "سألوا عن الحكمة"
+    },
+    {
+      "q": "ما هو الواجب تجاه النعم؟",
+      "options": ["كفرانها", "شكرها", "إهمالها", "الاستخفاف بها"],
+      "correct": "شكرها"
+    },
+    {
+      "q": "ما هو المثل الذي ضربه الله للقرية الكافرة؟",
+      "options": ["قرية كانت آمنة مطمئنة", "قرية كانت فقيرة", "قرية كانت غنية", "قرية كانت متقدمة"],
+      "correct": "قرية كانت آمنة مطمئنة"
+    },
+    {
+      "q": "ما هو تعريف التقوى؟",
+      "options": ["مخافة الله وطاعته", "الخوف من الناس", "طاعة الشيطان", "إهمال الواجبات"],
+      "correct": "مخافة الله وطاعته"
+    },
+    {
+      "q": "ما هو حكم البيع على البيع؟",
+      "options": ["مباح", "مكروه", "حرام", "واجب"],
+      "correct": "حرام"
+    },
+    {
+      "q": "ما هو سبب تسمية يعقوب بإسرائيل؟",
+      "options": ["عبد الله", "صديق الله", "خليل الله", "نبي الله"],
+      "correct": "عبد الله"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي حالات ترقيق الراء؟",
+      "options": ["إذا كانت مضمومة", "إذا كانت مفتوحة", "إذا كانت مكسورة", "إذا كانت ساكنة وقبلها حرف مضموم"],
+      "correct": "إذا كانت مكسورة"
+    },
+    {
+      "q": "ما معنى 'أغلالاً' في سورة يس؟",
+      "options": ["القيد الذي يوضع في اليد", "الملابس الفاخرة", "الأطعمة اللذيذة", "المركبات السريعة"],
+      "correct": "القيد الذي يوضع في اليد"
+    },
+    {
+      "q": "ما هو المقصود بـ 'الصراط المستقيم'؟",
+      "options": ["طريق مادي", "طريق الإسلام", "طريق الكفر", "طريق الضلال"],
+      "correct": "طريق الإسلام"
+    },
+    {
+      "q": "ما هو سبب إرسال الرسل إلى أهل القرية؟",
+      "options": ["لأخذ أموالهم", "لدعوتهم إلى الإيمان", "لقتالهم", "للسخرية منهم"],
+      "correct": "لدعوتهم إلى الإيمان"
+    },
+    {
+      "q": "ما هو رد المرسلين على اتهام أهل القرية لهم بالكذب؟",
+      "options": ["اعترفوا بالكذب", "هربوا", "أكدوا أنهم مرسلون", "استغفروا"],
+      "correct": "أكدوا أنهم مرسلون"
+    },
+    {
+      "q": "ما هو معنى 'خامدون'؟",
+      "options": ["أحياء يتحركون", "أموات لا حراك لهم", "نائمون", "ساجدون"],
+      "correct": "أموات لا حراك لهم"
+    },
+    {
+      "q": "ما هي العبرة من قصة أهل القرية؟",
+      "options": ["وجوب طاعة الرسل", "جواز الكفر بالرسل", "إهمال دعوة الرسل", "الاستهزاء بالرسل"],
+      "correct": "وجوب طاعة الرسل"
+    },
+    {
+      "q": "ما هو تعريف الحسد؟",
+      "options": ["تمني الخير للآخرين", "تمني زوال نعمة الآخرين", "الفرح بنعمة الآخرين", "الدعاء للآخرين"],
+      "correct": "تمني زوال نعمة الآخرين"
+    },
+    {
+      "q": "ما هو الحسد المحمود؟",
+      "options": ["تمني زوال النعمة", "تمني الحصول على مثل النعمة دون تمني زوالها", "الكره للنعمة", "الحقد على صاحب النعمة"],
+      "correct": "تمني الحصول على مثل النعمة دون تمني زوالها"
+    },
+    {
+      "q": "ما هو تعريف النجش؟",
+      "options": ["البيع الصحيح", "الشراء المنخفض", "الزيادة في الثمن دون قصد الشراء", "التبادل التجاري"],
+      "correct": "الزيادة في الثمن دون قصد الشراء"
+    },
+    {
+      "q": "ما هو حكم التدابر؟",
+      "options": ["مباح", "مكروه", "حرام", "واجب"],
+      "correct": "حرام"
+    },
+    {
+      "q": "ما هو واجب المسلم تجاه أخيه المسلم؟",
+      "options": ["ظلمه", "خذلانه", "نصره", "كذبه"],
+      "correct": "نصره"
+    },
+    {
+      "q": "ما هو نسب يعقوب عليه السلام؟",
+      "options": ["يعقوب بن إسحاق بن إبراهيم", "يعقوب بن إسماعيل بن إبراهيم", "يعقوب بن يوسف بن إبراهيم", "يعقوب بن إبراهيم مباشرة"],
+      "correct": "يعقوب بن إسحاق بن إبراهيم"
+    },
+    {
+      "q": "ما هو سبب ذهاب يعقوب إلى العراق؟",
+      "options": ["للزيارة", "للهروب من أخيه", "للتجارة", "للجهاد"],
+      "correct": "للهروب من أخيه"
+    },
+    {
+      "q": "كم كان عمر يعقوب عند وفاته؟",
+      "options": ["100 عام", "120 عام", "140 عام", "160 عام"],
+      "correct": "140 عام"
+    },
+    {
+      "q": "ما هي الدروس المستفادة من قصة يعقوب؟",
+      "options": ["الصبر على البلاء", "اليأس من رحمة الله", "الشكوى للناس", "الحسد"],
+      "correct": "الصبر على البلاء"
+    },
+    {
+      "q": "ما هو الهدف من التربية العقلية؟",
+      "options": ["إعمار الأرض", "تدمير الأرض", "إهمال الأرض", "هجر الأرض"],
+      "correct": "إعمار الأرض"
+    },
+    {
+      "q": "كيف دفع القرآن إلى التربية العقلية؟",
+      "options": ["بالجهل", "بالتفكير والتأمل", "بالإهمال", "بالكسل"],
+      "correct": "بالتفكير والتأمل"
+    },
+    {
+      "q": "ما هو دور التاريخ في التربية العقلية؟",
+      "options": ["إضاعة الوقت", "الكشف عن سنن الله", "الجهل بالماضي", "إهمال العبر"],
+      "correct": "الكشف عن سنن الله"
+    },
+    {
+      "q": "ما هي التربية الخلقية؟",
+      "options": ["التربية على الرذائل", "التربية على الفضائل", "التربية على الكذب", "التربية على الخيانة"],
+      "correct": "التربية على الفضائل"
+    },
+    {
+      "q": "ما هو شكر اللسان؟",
+      "options": ["حمد المنعم", "سب المنعم", "كفران المنعم", "إهمال المنعم"],
+      "correct": "حمد المنعم"
+    },
+    {
+      "q": "ما هو شكر القلب؟",
+      "options": ["تصور النعمة وأنها من الله", "إنكار النعمة", "نسب النعمة للنفس", "إهمال النعمة"],
+      "correct": "تصور النعمة وأنها من الله"
+    },
+    {
+      "q": "ما هو جزاء كفران النعم؟",
+      "options": ["زيادة النعم", "زوال النعم", "استمرار النعم", "استبدال النعم"],
+      "correct": "زوال النعم"
+    },
+    {
+      "q": "كيف نتحلى بالشكر؟",
+      "options": ["بالتفكر في نعم الله", "بإنكار نعم الله", "بإهمال نعم الله", "بكفران نعم الله"],
+      "correct": "بالتفكر في نعم الله"
+    },
+    {
+      "q": "ما هو المثل الذي ضربه الله للكافرين؟",
+      "options": ["قوم شكروا النعم", "قوم كفروا النعم", "قوم أهملوا النعم", "قوم استخفوا بالنعم"],
+      "correct": "قوم كفروا النعم"
+    },
+    {
+      "q": "ما هي صفات النفوس الكريمة؟",
+      "options": ["عرفان النعم وشكرها", "كفران النعم", "إهمال النعم", "استخفاف النعم"],
+      "correct": "عرفان النعم وشكرها"
+    },
+    {
+      "q": "ما هو رد الله على الملائكة عندما سألوا عن خلق الخليفة؟",
+      "options": ["إني أعلم ما لا تعلمون", "أنتم أعلم", "لا تسألوا", "اسكتوا"],
+      "correct": "إني أعلم ما لا تعلمون"
+    },
+    {
+      "q": "ما هو واجبنا تجاه النعم؟",
+      "options": ["استعمالها في معصية الله", "استعمالها في طاعة الله", "إهمالها", "تدميرها"],
+      "correct": "استعمالها في طاعة الله"
+    },
+    {
+      "q": "ما هو تعريف الخذلان؟",
+      "options": ["المساعدة عند الحاجة", "عدم المساعدة عند الحاجة", "التشجيع", "الدعم"],
+      "correct": "عدم المساعدة عند الحاجة"
+    },
+    {
+      "q": "ما هو حكم البيع على بيع الآخرين؟",
+      "options": ["مباح", "مكروه", "حرام", "واجب"],
+      "correct": "حرام"
+    },
+    {
+      "q": "ما هو سبب تسمية يعقوب بإسرائيل؟",
+      "options": ["لأنه عبد الله", "لأنه كافر", "لأنه مشرك", "لأنه منافق"],
+      "correct": "لأنه عبد الله"
+    },
+    {
+      "q": "ما هو واجب المسلم تجاه النعم؟",
+      "options": ["شكرها", "كفرانها", "إهمالها", "استخفافها"],
+      "correct": "شكرها"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي حالات التفخيم والترقيق للراء؟",
+      "options": ["تفخم دائماً", "ترقق دائماً", "تفخم في بعض الحالات وترقق في أخرى", "لا تفخم ولا ترقق"],
+      "correct": "تفخم في بعض الحالات وترقق في أخرى"
+    },
+    {
+      "q": "ما معنى 'مقمحون' في اللغة؟",
+      "options": ["رافعون رؤوسهم مع غض أبصارهم", "ساجدون لله", "جالسون على الأرض", "واقفون للصلاة"],
+      "correct": "رافعون رؤوسهم مع غض أبصارهم"
+    },
+    {
+      "q": "ما هو تفسير 'الإمام المبين'؟",
+      "options": ["القرآن الكريم", "اللوح المحفوظ", "النبي محمد", "جبريل عليه السلام"],
+      "correct": "اللوح المحفوظ"
+    },
+    {
+      "q": "ما هو معنى 'تطيرنا' في اللغة؟",
+      "options": ["فرحنا بكم", "تشاءمنا بكم", "استبشرنا بكم", "استقبلناكم"],
+      "correct": "تشاءمنا بكم"
+    },
+    {
+      "q": "ما هي أنواع الوقف في التلاوة؟",
+      "options": ["نوع واحد", "نوعان", "ثلاثة أنواع", "أربعة أنواع"],
+      "correct": "ثلاثة أنواع"
+    },
+    {
+      "q": "ما هو حكم الوقف على كلمة 'مقامحون'؟",
+      "options": ["وقف تام", "وقف كاف", "وقف حسن", "وقف قبيح"],
+      "correct": "وقف تام"
+    },
+    {
+      "q": "ما هو سبب إرسال الرجل الثالث؟",
+      "options": ["لتأييد الرسولين", "لمعارضة الرسولين", "للسخرية من الرسولين", "للهروب من القرية"],
+      "correct": "لتأييد الرسولين"
+    },
+    {
+      "q": "ما هو مصير الرجل المؤمن؟",
+      "options": ["قتله قومه", "هرب من القرية", "استمر في دعوته", "كفر برسالته"],
+      "correct": "قتله قومه"
+    },
+    {
+      "q": "ما هو العذاب الذي نزل بأهل القرية؟",
+      "options": ["صيحة من السماء", "زلزال", "طوفان", "ريح صرصر"],
+      "correct": "صيحة من السماء"
+    },
+    {
+      "q": "ما هي العبرة من قصة أهل القرية؟",
+      "options": ["وجوب طاعة الرسل", "جواز معصية الرسل", "إهمال دعوة الرسل", "الاستهزاء بالرسل"],
+      "correct": "وجوب طاعة الرسل"
+    },
+    {
+      "q": "ما هو تعريف الحسد؟",
+      "options": ["تمنى الخير للآخرين", "تمنى زوال نعمة الآخرين", "الفرح بنعمة الآخرين", "الدعاء للآخرين"],
+      "correct": "تمنى زوال نعمة الآخرين"
+    },
+    {
+      "q": "ما هو الحسد المحمود؟",
+      "options": ["تمنى زوال النعمة", "تمنى الحصول على مثل النعمة دون تمني زوالها", "الكره للنعمة", "الحقد على صاحب النعمة"],
+      "correct": "تمنى الحصول على مثل النعمة دون تمني زوالها"
+    },
+    {
+      "q": "ما هو تعريف النجش؟",
+      "options": ["البيع الصحيح", "الشراء المنخفض", "الزيادة في الثمن دون قصد الشراء", "التبادل التجاري"],
+      "correct": "الزيادة في الثمن دون قصد الشراء"
+    },
+    {
+      "q": "ما هو حكم التدابر؟",
+      "options": ["مباح", "مكروه", "حرام", "واجب"],
+      "correct": "حرام"
+    },
+    {
+      "q": "ما هو واجب المسلم تجاه أخيه المسلم؟",
+      "options": ["ظلمه", "خذلانه", "نصره", "كذبه"],
+      "correct": "نصره"
+    },
+    {
+      "q": "ما هو نسب يعقوب عليه السلام؟",
+      "options": ["يعقوب بن إسحاق بن إبراهيم", "يعقوب بن إسماعيل بن إبراهيم", "يعقوب بن يوسف بن إبراهيم", "يعقوب بن إبراهيم مباشرة"],
+      "correct": "يعقوب بن إسحاق بن إبراهيم"
+    },
+    {
+      "q": "ما هو سبب ذهاب يعقوب إلى العراق؟",
+      "options": ["للزيارة", "للهروب من أخيه", "للتجارة", "للجهاد"],
+      "correct": "للهروب من أخيه"
+    },
+    {
+      "q": "كم كان عمر يعقوب عند وفاته؟",
+      "options": ["100 عام", "120 عام", "140 عام", "160 عام"],
+      "correct": "140 عام"
+    },
+    {
+      "q": "ما هي الدروس المستفادة من قصة يعقوب؟",
+      "options": ["الصبر على البلاء", "اليأس من رحمة الله", "الشكوى للناس", "الحسد"],
+      "correct": "الصبر على البلاء"
+    },
+    {
+      "q": "ما هو الهدف من التربية العقلية؟",
+      "options": ["إعمار الأرض", "تدمير الأرض", "إهمال الأرض", "هجر الأرض"],
+      "correct": "إعمار الأرض"
+    },
+    {
+      "q": "كيف دفع القرآن إلى التربية العقلية؟",
+      "options": ["بالجهل", "بالتفكير والتأمل", "بالإهمال", "بالكسل"],
+      "correct": "بالتفكير والتأمل"
+    },
+    {
+      "q": "ما هو دور التاريخ في التربية العقلية؟",
+      "options": ["إضاعة الوقت", "الكشف عن سنن الله", "الجهل بالماضي", "إهمال العبر"],
+      "correct": "الكشف عن سنن الله"
+    },
+    {
+      "q": "ما هي التربية الخلقية؟",
+      "options": ["التربية على الرذائل", "التربية على الفضائل", "التربية على الكذب", "التربية على الخيانة"],
+      "correct": "التربية على الفضائل"
+    },
+    {
+      "q": "ما هو شكر اللسان؟",
+      "options": ["حمد المنعم", "سب المنعم", "كفران المنعم", "إهمال المنعم"],
+      "correct": "حمد المنعم"
+    },
+    {
+      "q": "ما هو شكر القلب؟",
+      "options": ["تصور النعمة وأنها من الله", "إنكار النعمة", "نسب النعمة للنفس", "إهمال النعمة"],
+      "correct": "تصور النعمة وأنها من الله"
+    },
+    {
+      "q": "ما هو جزاء كفران النعم؟",
+      "options": ["زيادة النعم", "زوال النعم", "استمرار النعم", "استبدال النعم"],
+      "correct": "زوال النعم"
+    },
+    {
+      "q": "كيف نتحلى بالشكر؟",
+      "options": ["بالتفكر في نعم الله", "بإنكار نعم الله", "بإهمال نعم الله", "بكفران نعم الله"],
+      "correct": "بالتفكر في نعم الله"
+    },
+    {
+      "q": "ما هو المثل الذي ضربه الله للكافرين؟",
+      "options": ["قوم شكروا النعم", "قوم كفروا النعم", "قوم أهملوا النعم", "قوم استخفوا بالنعم"],
+      "correct": "قوم كفروا النعم"
+    },
+    {
+      "q": "ما هي صفات النفوس الكريمة؟",
+      "options": ["عرفان النعم وشكرها", "كفران النعم", "إهمال النعم", "استخفاف النعم"],
+      "correct": "عرفان النعم وشكرها"
+    },
+    {
+      "q": "ما هو رد الله على الملائكة عندما سألوا عن خلق الخليفة؟",
+      "options": ["إني أعلم ما لا تعلمون", "أنتم أعلم", "لا تسألوا", "اسكتوا"],
+      "correct": "إني أعلم ما لا تعلمون"
+    },
+    {
+      "q": "ما هو واجبنا تجاه النعم؟",
+      "options": ["استعمالها في معصية الله", "استعمالها في طاعة الله", "إهمالها", "تدميرها"],
+      "correct": "استعمالها في طاعة الله"
+    },
+    {
+      "q": "ما هو تعريف الخذلان؟",
+      "options": ["المساعدة عند الحاجة", "عدم المساعدة عند الحاجة", "التشجيع", "الدعم"],
+      "correct": "عدم المساعدة عند الحاجة"
+    },
+    {
+      "q": "ما هو حكم البيع على بيع الآخرين؟",
+      "options": ["مباح", "مكروه", "حرام", "واجب"],
+      "correct": "حرام"
+    },
+    {
+      "q": "ما هو سبب تسمية يعقوب بإسرائيل؟",
+      "options": ["لأنه عبد الله", "لأنه كافر", "لأنه مشرك", "لأنه منافق"],
+      "correct": "لأنه عبد الله"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الأول
+                // بداية أسئلة الفصل الثاني
+                {
+                    id: 2,
+                    "silver": [
+    {
+      "q": "ما هي الأرض الميتة؟",
+      "options": ["الأرض القاحلة الجرداء", "الأرض الخصبة", "الأرض المزروعة", "الأرض الرطبة"],
+      "correct": "الأرض القاحلة الجرداء"
+    },
+    {
+      "q": "ماذا يعني 'نسلخ منه النهار'؟",
+      "options": ["ننزع النهار", "نضيف النهار", "نخفف النهار", "نطيل النهار"],
+      "correct": "ننزع النهار"
+    },
+    {
+      "q": "ما معنى 'مظلمون'؟",
+      "options": ["داخلون في الظلام", "خارجون من الظلام", "نائمون", "ساهرون"],
+      "correct": "داخلون في الظلام"
+    },
+    {
+      "q": "ما معنى 'قدرناه منازل'؟",
+      "options": ["قدرنا سيره في منازل", "قدرنا حجمه", "قدرنا سرعته", "قدرنا ضوءه"],
+      "correct": "قدرنا سيره في منازل"
+    },
+    {
+      "q": "ما هو 'العرجون القديم'؟",
+      "options": ["عود عذق النخلة العتيق", "جبل قديم", "نهر جاف", "صخرة كبيرة"],
+      "correct": "عود عذق النخلة العتيق"
+    },
+    {
+      "q": "ما معنى 'فلك'؟",
+      "options": ["مدار طريق شبه مستدير", "نجم ساطع", "كوكب صغير", "مجرة بعيدة"],
+      "correct": "مدار طريق شبه مستدير"
+    },
+    {
+      "q": "ما هو 'الفلك'؟",
+      "options": ["السفن", "الطائرات", "السيارات", "القطارات"],
+      "correct": "السفن"
+    },
+    {
+      "q": "من أين ينسلون؟",
+      "options": ["من القبور", "من البيوت", "من الجبال", "من البحار"],
+      "correct": "من القبور"
+    },
+    {
+      "q": "ما معنى 'ينسلون'؟",
+      "options": ["يسرعون في الخروج", "يمشون ببطء", "يطيرون", "يسبحون"],
+      "correct": "يسرعون في الخروج"
+    },
+    {
+      "q": "ما معنى 'فاكهون'؟",
+      "options": ["متنعمون متلذذون", "حزينون", "غاضبون", "خائفون"],
+      "correct": "متنعمون متلذذون"
+    },
+    {
+      "q": "ماذا أحيا الله بالمطر؟",
+      "options": ["الأرض الميتة", "البحار", "الجبال", "السماء"],
+      "correct": "الأرض الميتة"
+    },
+    {
+      "q": "ماذا أخرج الله من الأرض؟",
+      "options": ["حبا", "ذهباً", "فضة", "نحاساً"],
+      "correct": "حبا"
+    },
+    {
+      "q": "ماذا جعل الله في الأرض؟",
+      "options": ["جنات من نخيل وأعناب", "صحاري", "بحيرات", "أنهار"],
+      "correct": "جنات من نخيل وأعناب"
+    },
+    {
+      "q": "ماذا فجر الله في الأرض؟",
+      "options": ["عيون الماء", "البراكين", "الزلازل", "الينابيع الحارة"],
+      "correct": "عيون الماء"
+    },
+    {
+      "q": "لماذا خلق الله الأزواج؟",
+      "options": ["تنزه الله عن الشريك", "للتكاثر فقط", "للجمال", "للزينة"],
+      "correct": "تنزه الله عن الشريك"
+    },
+    {
+      "q": "ماذا تسبح في الفلك؟",
+      "options": ["الشمس والقمر", "النجوم فقط", "الكواكب فقط", "النيازك"],
+      "correct": "الشمس والقمر"
+    },
+    {
+      "q": "من حمل في الفلك المشحون؟",
+      "options": ["ذرية آدم", "الملائكة", "الأنبياء فقط", "الحيوانات فقط"],
+      "correct": "ذرية آدم"
+    },
+    {
+      "q": "ماذا خلق الله لهم ليركبوا؟",
+      "options": ["سفن عظيمة", "طائرات", "سيارات", "خيول"],
+      "correct": "سفن عظيمة"
+    },
+    {
+      "q": "ماذا يقول الكفار للمؤمنين عن الإنفاق؟",
+      "options": ["أنتم في ضلال مبين", "أنتم على حق", "أنتم راشدون", "أنتم حكماء"],
+      "correct": "أنتم في ضلال مبين"
+    },
+    {
+      "q": "ماذا ينتظر المشركون؟",
+      "options": ["صيحة واحدة", "زلزالاً", "طوفاناً", "ريحاً"],
+      "correct": "صيحة واحدة"
+    },
+    {
+      "q": "ماذا لا يستطيعون عند الصيحة؟",
+      "options": ["توصية", "الصراخ", "الفرار", "الصلاة"],
+      "correct": "توصية"
+    },
+    {
+      "q": "ماذا ينفخ فيه في الصور؟",
+      "options": ["القرن", "البوق", "الناي", "المزمار"],
+      "correct": "القرن"
+    },
+    {
+      "q": "ماذا يقول المكذبون عند البعث؟",
+      "options": ["يا ويلنا", "يا سعادتنا", "يا فرحتنا", "يا غبطتنا"],
+      "correct": "يا ويلنا"
+    },
+    {
+      "q": "من وعد بالبعث؟",
+      "options": ["الرحمن", "الملائكة", "الأنبياء", "الصالحون"],
+      "correct": "الرحمن"
+    },
+    {
+      "q": "كيف يحاسب الله الناس؟",
+      "options": ["بالعدل", "بظلم", "بهوى", "بمحاباة"],
+      "correct": "بالعدل"
+    },
+    {
+      "q": "ماذا يكون أصحاب الجنة؟",
+      "options": ["في شغل فكهون", "في تعب", "في حزن", "في خوف"],
+      "correct": "في شغل فكهون"
+    },
+    {
+      "q": "أين يتكئ أصحاب الجنة؟",
+      "options": ["على الأرائك", "على الأرض", "على الحصى", "على الرمال"],
+      "correct": "على الأرائك"
+    },
+    {
+      "q": "ماذا لهم في الجنة؟",
+      "options": ["فاكهة", "حجارة", "تراب", "نار"],
+      "correct": "فاكهة"
+    },
+    {
+      "q": "ماذا يقول لهم ربهم؟",
+      "options": ["سلام", "عذاب", "نار", "جحيم"],
+      "correct": "سلام"
+    },
+    {
+      "q": "ما هي العلامات الدالة على قدرة الله؟",
+      "options": ["كثيرة", "قليلة", "نادرة", "معدومة"],
+      "correct": "كثيرة"
+    },
+    {
+      "q": "ماذا خلق الله؟",
+      "options": ["كل شيء", "بعض الأشياء", "أشياء قليلة", "لا شيء"],
+      "correct": "كل شيء"
+    },
+    {
+      "q": "ماذا تظل شبهات المشركين؟",
+      "options": ["قائمة", "منتهية", "ضعيفة", "ممحوة"],
+      "correct": "قائمة"
+    },
+    {
+      "q": "بماذا رد القرآن على شبهات المشركين؟",
+      "options": ["بأدلة قاطعة", "بشبهات أخرى", "بصمت", "بهروب"]
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هو خير طعام؟",
+      "options": ["ما أكل من عمل يده", "ما أكل من مال الغير", "ما أكل من حرام", "ما أكل من غير تعب"],
+      "correct": "ما أكل من عمل يده"
+    },
+    {
+      "q": "من كان يأكل من عمل يده؟",
+      "options": ["نبي الله داود", "نبي الله إبراهيم", "نبي الله موسى", "نبي الله عيسى"],
+      "correct": "نبي الله داود"
+    },
+    {
+      "q": "ما معنى 'قط'؟",
+      "options": ["ظرف لاستغراق نفي الماضي", "ظرف للحاضر", "ظرف للمستقبل", "ظرف للاستمرار"],
+      "correct": "ظرف لاستغراق نفي الماضي"
+    },
+    {
+      "q": "ما المقصود بـ 'من عمل يده'؟",
+      "options": ["الكسب الناشئ عن أي عمل", "العمل باليد فقط", "العمل بدون أجر", "العطية"],
+      "correct": "الكسب الناشئ عن أي عمل"
+    },
+    {
+      "q": "من هو داود؟",
+      "options": ["أحد أنبياء الله", "ملك فقط", "قائد جيش", "تاجر"],
+      "correct": "أحد أنبياء الله"
+    },
+    {
+      "q": "ما هو خير كسب الإنسان؟",
+      "options": ["ما كان نتيجة عمل يده", "الميراث", "الهبة", "الغنيمة"],
+      "correct": "ما كان نتيجة عمل يده"
+    },
+    {
+      "q": "ماذا قال الرسول عن إتقان العمل؟",
+      "options": ["رحم الله امرءاً عمل عملاً فأتقنه", "رحم الله الكسول", "رحم الله الغني", "رحم الله القوي"],
+      "correct": "رحم الله امرءاً عمل عملاً فأتقنه"
+    },
+    {
+      "q": "ماذا كان يصنع داود؟",
+      "options": ["الدروع من الحديد", "السيوف", "الخناجر", "الرماح"],
+      "correct": "الدروع من الحديد"
+    },
+    {
+      "q": "لماذا خص داود بالذكر؟",
+      "options": ["لأنه كان غنياً", "لأنه كان فقيراً", "لأنه كان ملكاً فقط", "لأنه كان قوياً فقط"],
+      "correct": "لأنه كان غنياً"
+    },
+    {
+      "q": "ماذا كان عمل زكريا؟",
+      "options": ["نجاراً", "حداداً", "تاجراً", "مزارعاً"],
+      "correct": "نجاراً"
+    },
+    {
+      "q": "ماذا عمل النبي محمد قبل البعثة؟",
+      "options": ["التجارة", "الرعي", "الزراعة", "الصيد"],
+      "correct": "التجارة"
+    },
+    {
+      "q": "ماذا قال الرسول عن أخذ الحطب؟",
+      "options": ["خير من سؤال الناس", "شر من سؤال الناس", "مساو لسؤال الناس", "أفضل من العمل"],
+      "correct": "خير من سؤال الناس"
+    },
+    {
+      "q": "ماذا يحب الله؟",
+      "options": ["العبد المؤمن المحترف", "العبد الكسول", "العبد الغني", "العبد القوي"],
+      "correct": "العبد المؤمن المحترف"
+    },
+    {
+      "q": "ماذا يغفر الله؟",
+      "options": ["لمن امسى كالاً من عمل يده", "للجبان", "للخائن", "للظالم"],
+      "correct": "لمن امسى كالاً من عمل يده"
+    },
+    {
+      "q": "ما فائدة العمل؟",
+      "options": ["تهذيب للنفس", "إتلاف للنفس", "إضعاف للنفس", "إفساد للنفس"],
+      "correct": "تهذيب للنفس"
+    },
+    {
+      "q": "من المطالب بالسعي؟",
+      "options": ["كل قادر على العمل", "الكبار فقط", "الصغار فقط", "المرضى فقط"],
+      "correct": "كل قادر على العمل"
+    },
+    {
+      "q": "ما هو خير من البطالة؟",
+      "options": ["العمل ولو صغيراً", "السؤال", "الاستجداء", "السرقة"],
+      "correct": "العمل ولو صغيراً"
+    },
+    {
+      "q": "ماذا يرفع منزلة المرء؟",
+      "options": ["ما تكسبه يده", "مال أبيه", "جاهه", "قوته"],
+      "correct": "ما تكسبه يده"
+    },
+    {
+      "q": "ماذا قال تعالى عن سعي الإنسان؟",
+      "options": ["سوف يرى", "سوف ينسى", "سوف يمحى", "سوف يضيع"],
+      "correct": "سوف يرى"
+    },
+    {
+      "q": "ما هو في الإسلام؟",
+      "options": ["شرف وواجب", "عار وذل", "اختيار", "رفاهية"],
+      "correct": "شرف وواجب"
+    },
+    {
+      "q": "ماذا يكون المتخلف عن العمل؟",
+      "options": ["كالمتخلف عن الجهاد", "كالمجاهد", "كالبطل", "كالقائد"],
+      "correct": "كالمتخلف عن الجهاد"
+    },
+    {
+      "q": "ما هو العمل؟",
+      "options": ["ضرب من العبادة", "معصية", "ذنب", "خطيئة"],
+      "correct": "ضرب من العبادة"
+    },
+    {
+      "q": "لماذا خلق الإنسان؟",
+      "options": ["ليعمل", "ليتكاسل", "ليتسول", "ليسرق"],
+      "correct": "ليعمل"
+    },
+    {
+      "q": "ماذا يعمل جميع الأنبياء؟",
+      "options": ["كانوا يعملون", "كانوا يتسولون", "كانوا يسرقون", "كانوا ينامون"],
+      "correct": "كانوا يعملون"
+    },
+    {
+      "q": "هل للعمل حدود؟",
+      "options": ["ليس له حدود", "له حدود", "محدود", "ضيق"],
+      "correct": "ليس له حدود"
+    },
+    {
+      "q": "ما هي قيمة العمل؟",
+      "options": ["قيمة عليا", "قيمة وضيعة", "قيمة متوسطة", "لا قيمة له"],
+      "correct": "قيمة عليا"
+    },
+    {
+      "q": "ماذا يحفظ المرء بالعمل؟",
+      "options": ["كرامته", "ذله", "هوانه", "ضعفه"],
+      "correct": "كرامته"
+    },
+    {
+      "q": "ما أثر سؤال الناس؟",
+      "options": ["يريق ماء الوجه", "يعزز الكرامة", "يسبب الغنى", "يجلب السعادة"],
+      "correct": "يريق ماء الوجه"
+    },
+    {
+      "q": "كيف يحشر السائل؟",
+      "options": ["ذليلاً حقيراً", "عزيزاً كريماً", "غنياً", "قوياً"],
+      "correct": "ذليلاً حقيراً"
+    },
+    {
+      "q": "ما واجب الإنسان؟",
+      "options": ["أن يسعى", "أن ينتظر", "أن يتكاسل", "أن يتسول"],
+      "correct": "أن يسعى"
+    },
+    {
+      "q": "ماذا بين النبي عن محبة الله؟",
+      "options": ["تتحقق للمؤمن المحترف", "تتحقق للكسول", "تتحقق للغني", "تتحقق للقوي"],
+      "correct": "تتحقق للمؤمن المحترف"
+    },
+    {
+      "q": "ماذا يغفر الله للعامل؟",
+      "options": ["ذنبه", "ماله", "جاهه", "قوته"],
+      "correct": "ذنبه"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "إلى من أرسل هود؟",
+      "options": ["إلى قوم عاد", "إلى قوم ثمود", "إلى قوم لوط", "إلى قوم نوح"],
+      "correct": "إلى قوم عاد"
+    },
+    {
+      "q": "ماذا قال هود لقومه؟",
+      "options": ["اعبدوا الله", "اعبدوا الأصنام", "اعبدوا النار", "اعبدوا الشمس"],
+      "correct": "اعبدوا الله"
+    },
+    {
+      "q": "أين كان يسكن قوم عاد؟",
+      "options": ["في الأحقاف", "في مكة", "في المدينة", "في الشام"],
+      "correct": "في الأحقاف"
+    },
+    {
+      "q": "ما صفة قوم عاد؟",
+      "options": ["ذوي بسطة في الخلق", "ضعفاء", "أقزام", "مرضى"],
+      "correct": "ذوي بسطة في الخلق"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الثاني
+                // بداية أسئلة الفصل الثالث
+                {
+  "id": 3,
+  "silver": [
+    {
+      "q": "ما معنى كلمة 'جبلا' في النص؟",
+      "options": ["خلقا أو جماعة عظيمة من الناس", "جبال عالية", "أنهار جارية", "صحراء واسعة"],
+      "correct": "خلقا أو جماعة عظيمة من الناس"
+    },
+    {
+      "q": "ماذا يعني 'نختم على أفواههم'؟",
+      "options": ["نمنعهم من الكلام", "نضع لهم خاتماً", "نكرمهم", "نكافئهم"],
+      "correct": "نمنعهم من الكلام"
+    },
+    {
+      "q": "ما معنى 'خصيم' في النص؟",
+      "options": ["شديد الخصومة", "صديق حميم", "شخص غني", "عالم جليل"],
+      "correct": "شديد الخصومة"
+    },
+    {
+      "q": "ماذا تعني كلمة 'رميم'؟",
+      "options": ["قديمة جدا، بالية أشد البلى", "جديدة تماماً", "قوية ومتينة", "جميلة وأنيقة"],
+      "correct": "قديمة جدا، بالية أشد البلى"
+    },
+    {
+      "q": "ما هو معنى 'ملكوت'؟",
+      "options": ["الملك العظيم التام", "الفقر المدقع", "الجهل الكبير", "المرض العضال"],
+      "correct": "الملك العظيم التام"
+    },
+    {
+      "q": "ماذا يعني 'يحق القول'؟",
+      "options": ["يستحق العذاب", "يستحق المكافأة", "يستحق الرحمة", "يستحق الغفران"],
+      "correct": "يستحق العذاب"
+    },
+    {
+      "q": "من الذي أضل كثيراً من الناس حسب النص؟",
+      "options": ["الشيطان", "الأنبياء", "الملائكة", "الصالحين"],
+      "correct": "الشيطان"
+    },
+    {
+      "q": "ماذا ستفعل الأيدي والأرجل يوم القيامة حسب النص؟",
+      "options": ["تتكلم وتشهد بأعمالهم", "تساعدهم على الهروب", "تتضرع لهم", "تخفي أعمالهم"],
+      "correct": "تتكلم وتشهد بأعمالهم"
+    },
+    {
+      "q": "ماذا سيحدث لمن طال عمره حتى يهرم؟",
+      "options": ["يعود إلى حالة الضعف التي بدأ فيها", "يصبح أقوى مما كان", "يظل كما هو", "يشب عن الطوق"],
+      "correct": "يعود إلى حالة الضعف التي بدأ فيها"
+    },
+    {
+      "q": "ما الذي لم يعلمه الله لمحمد (ص) حسب النص؟",
+      "options": ["الشعر", "التجارة", "الزراعة", "الصيد"],
+      "correct": "الشعر"
+    },
+    {
+      "q": "لماذا أنزل الله القرآن حسب النص؟",
+      "options": ["لينذر من كان حياً ويحق القول على الكافرين", "لتسلية الناس", "لتعليم الشعر", "للتجارة"],
+      "correct": "لينذر من كان حياً ويحق القول على الكافرين"
+    },
+    {
+      "q": "ماذا خلق الله للناس من الأنعام؟",
+      "options": ["ركوبها وأكلها والانتفاع بها", "لعب الأطفال", "زينة للبيت", "للتباهي فقط"],
+      "correct": "ركوبها وأكلها والانتفاع بها"
+    },
+    {
+      "q": "ماذا اتخذ المشركون من دون الله؟",
+      "options": ["آلهة يعبدونها", "أصدقاء", "شركاء تجارة", "حلفاء"],
+      "correct": "آلهة يعبدونها"
+    },
+    {
+      "q": "هل تستطيع الآلهة المزيفة نصر عابديها؟",
+      "options": ["لا", "نعم", "أحياناً", "في بعض الأحيان"],
+      "correct": "لا"
+    },
+    {
+      "q": "مم خلق الإنسان حسب النص؟",
+      "options": ["من نطفة", "من طين", "من نور", "من هواء"],
+      "correct": "من نطفة"
+    },
+    {
+      "q": "ماذا قال الكافر عن إحياء العظام؟",
+      "options": ["من يحيي العظام وهي رميم", "الله قادر على كل شيء", "سأؤمن بالبعث", "هذا سهل على الله"],
+      "correct": "من يحيي العظام وهي رميم"
+    },
+    {
+      "q": "ماذا جعل الله من الشجر الأخضر؟",
+      "options": ["ناراً", "ماءً", "هواءً", "تراباً"],
+      "correct": "ناراً"
+    },
+    {
+      "q": "هل الله قادر على خلق مثل البشر؟",
+      "options": ["نعم", "لا", "أحياناً", "ليس الآن"],
+      "correct": "نعم"
+    },
+    {
+      "q": "كيف يكون أمر الله إذا أراد شيئاً؟",
+      "options": ["يقول له كن فيكون", "يستشير الملائكة", "ينتظر الوقت المناسب", "يسأل البشر"],
+      "correct": "يقول له كن فيكون"
+    },
+    {
+      "q": "إلى من ترجع الخلائق؟",
+      "options": ["إلى الله", "إلى الملائكة", "إلى الأنبياء", "إلى أنفسهم"],
+      "correct": "إلى الله"
+    },
+    {
+      "q": "ما هي أكبر الكبائر حسب الحديث؟",
+      "options": ["الإشراك بالله", "الكذب الصغير", "التأخر عن الصلاة", "الأكل والشرب"],
+      "correct": "الإشراك بالله"
+    },
+    {
+      "q": "ماذا يعني الإشراك بالله؟",
+      "options": ["أن تجعل مع الله إلهاً آخر", "أن تصلي كثيراً", "أن تصوم فقط", "أن تتصدق قليلاً"],
+      "correct": "أن تجعل مع الله إلهاً آخر"
+    },
+    {
+      "q": "ما هو عقوق الوالدين؟",
+      "options": ["إغضابهما وعدم العطف عليهما", "طاعتهما دائماً", "مساعدتهما في العمل", "الحديث معهما بلطف"],
+      "correct": "إغضابهما وعدم العطف عليهما"
+    },
+    {
+      "q": "ماذا تعني شهادة الزور؟",
+      "options": ["الشهادة بالباطل", "الشهادة بالحق", "الصمت في المحكمة", "الحديث بلطف"],
+      "correct": "الشهادة بالباطل"
+    },
+    {
+      "q": "ماذا قال الرسول عن بر الوالدين؟",
+      "options": ["أفضل الأعمال بر الوالدين", "بر الوالدين غير مهم", "بر الوالدين مستحب فقط", "بر الوالدين للضعفاء"],
+      "correct": "أفضل الأعمال بر الوالدين"
+    },
+    {
+      "q": "من هو أول من تسعر بهم النار؟",
+      "options": ["المراؤون", "الصالحون", "الأنبياء", "الصديقون"],
+      "correct": "المراؤون"
+    },
+    {
+      "q": "ما مصير شاهد الزور؟",
+      "options": ["في النار", "في الجنة", "في منزلة وسطى", "لا يعاقب"],
+      "correct": "في النار"
+    },
+    {
+      "q": "من هو إلياس؟",
+      "options": ["من المرسلين", "من الملائكة", "من الجن", "من الحيوانات"],
+      "correct": "من المرسلين"
+    },
+    {
+      "q": "ماذا قال إلياس لقومه؟",
+      "options": ["ألا تتقون", "أطيعوني فقط", "اهدوني المال", "اتركوني وشأني"],
+      "correct": "ألا تتقون"
+    },
+    {
+      "q": "ماذا كان يعبد قوم إلياس؟",
+      "options": ["بعل", "الله", "الملائكة", "الأنبياء"],
+      "correct": "بعل"
+    },
+    {
+      "q": "ماذا فعل قوم إلياس به؟",
+      "options": ["كذبوه", "صدقوه", "ساعدوه", "أمنوا به"],
+      "correct": "كذبوه"
+    },
+    {
+      "q": "أين لجأ إلياس؟",
+      "options": ["كهف في الجبل", "قصر ملك", "بيت أحد الأصدقاء", "سوق المدينة"],
+      "correct": "كهف في الجبل"
+    },
+    {
+      "q": "ماذا قال الله عن إلياس؟",
+      "options": ["سلام على إل ياسين", "لعنة على إل ياسين", "إلياس كاذب", "إلياس ضعيف"]
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي الحصانة التي يتمتع بها من قال لا إله إلا الله؟",
+      "options": ["عصم دمه وماله", "أصبح غنياً", "لا يمرض أبداً", "يعيش forever"],
+      "correct": "عصم دمه وماله"
+    },
+    {
+      "q": "ماذا قال الرسول عن قتال الناس؟",
+      "options": ["أقاتلهم حتى يقولوا لا إله إلا الله", "أقاتلهم لأخذ أموالهم", "أقاتلهم للاستعباد", "أقاتلهم للتسلية"],
+      "correct": "أقاتلهم حتى يقولوا لا إله إلا الله"
+    },
+    {
+      "q": "كيف وصف علي بن أبي طالب الناس؟",
+      "options": ["صنفان: أخ في الدين أو نظير في الخلق", "كلهم أعداء", "كلهم أصدقاء", "كلهم أغنياء"],
+      "correct": "صنفان: أخ في الدين أو نظير في الخلق"
+    },
+    {
+      "q": "ماذا قال الرسول عن المسلم؟",
+      "options": ["كل المسلم على المسلم حرام دمه وماله وعرضه", "المسلم لا قيمة له", "المسلم يمكن قتله", "المسلم مثل الكافر"],
+      "correct": "كل المسلم على المسلم حرام دمه وماله وعرضه"
+    },
+    {
+      "q": "ماذا قال الرسول عن من قذف مؤمناً بكفر؟",
+      "options": ["فهو كقاتله", "فهو صديقه", "فهو معذور", "فهو مكافأ"],
+      "correct": "فهو كقاتله"
+    },
+    {
+      "q": "ماذا قال الرسول عن المسلم وأخيه المسلم؟",
+      "options": ["المسلم أخو المسلم لا يظلمه ولا يخذله", "المسلم عدو المسلم", "المسلم لا helps أخاه", "المسلم يكذب على أخيه"],
+      "correct": "المسلم أخو المسلم لا يظلمه ولا يخذله"
+    },
+    {
+      "q": "ما هو الرياء؟",
+      "options": ["أداء العبادات ليراه الناس", "أداء العبادات لله فقط", "ترك العبادات", "الصدق في العمل"],
+      "correct": "أداء العبادات ليراه الناس"
+    },
+    {
+      "q": "كيف وصف الله المنافقين في الصلاة؟",
+      "options": ["يقومون كسالى يراءون الناس", "يقومون بنشاط وحماس", "يتجنبون الصلاة", "يصلون في secret"],
+      "correct": "يقومون كسالى يراءون الناس"
+    },
+    {
+      "q": "ما هو أشد أنواع الرياء؟",
+      "options": ["الرياء بالعقيدة (النفاق)", "الرياء بالملابس", "الرياء بالكلام", "الرياء بالمظهر"],
+      "correct": "الرياء بالعقيدة (النفاق)"
+    },
+    {
+      "q": "ما هي دواعي الرياء؟",
+      "options": ["حب الجاه، خوف النقد، الطمع، التستر", "حب الله، الخشية، الزهد", "الصدق، الأمانة", "التواضع، الإخلاص"],
+      "correct": "حب الجاه، خوف النقد، الطمع، التستر"
+    },
+    {
+      "q": "كيف يمكن البعد عن الرياء؟",
+      "options": ["تقوية الإيمان، الالتجاء إلى الله، تذكر العقوبات", "الابتعاد عن المساجد", "ترك الصلاة", "عدم الاهتمام بالدين"],
+      "correct": "تقوية الإيمان، الالتجاء إلى الله، تذكر العقوبات"
+    },
+    {
+      "q": "هل يجوز اتهام الناس بالرياء؟",
+      "options": ["لا، لأن الرياء من أعمال القلوب", "نعم، دائماً", "نعم، إذا شككنا", "نعم، لأي سبب"],
+      "correct": "لا، لأن الرياء من أعمال القلوب"
+    },
+    {
+      "q": "ماذا قال الله عن المرائين؟",
+      "options": ["ولا يذكرون الله إلا قليلاً", "يذكرون الله كثيراً", "هم أفضل المؤمنين", "هم أقرب إلى الله"],
+      "correct": "ولا يذكرون الله إلا قليلاً"
+    },
+    {
+      "q": "ما هو الفرق بين الرياء والسمعة؟",
+      "options": ["الرياء في العمل والسمعة في القول", "لا فرق بينهما", "الرياء أفضل", "السمعة أسوأ"],
+      "correct": "الرياء في العمل والسمعة في القول"
+    },
+    {
+      "q": "ماذا يعني 'اتخذوا من دون الله آلهة'؟",
+      "options": ["عبدوا أصناماً وأوثاناً", "عبدوا الله فقط", "عبدوا الملائكة", "عبدوا الأنبياء"],
+      "correct": "عبدوا أصناماً وأوثاناً"
+    },
+    {
+      "q": "ما هو جزاء المحسنين؟",
+      "options": ["النجاة والفوز", "العذاب الشديد", "النسيان", "الغرق"],
+      "correct": "النجاة والفوز"
+    },
+    {
+      "q": "كيف كان رد قوم إلياس على دعوته؟",
+      "options": ["كذبوه وأرادوا قتله", "صدقوه مباشرة", "ساعدوه في الدعوة", "اهتموا به فقط"],
+      "correct": "كذبوه وأرادوا قتله"
+    },
+    {
+      "q": "ما هي العبرة من قصة إلياس؟",
+      "options": ["الصبر على الابتلاء والعذاب", "الهروب من المشاكل", "الاستسلام للكفار", "ترك الدعوة إلى الله"],
+      "correct": "الصبر على الابتلاء والعذاب"
+    },
+    {
+      "q": "ماذا قال الله عن الذين يكذبون رسله؟",
+      "options": ["فإنهم لمحضرون", "فإنهم مغفور لهم", "فإنهم مكرمون", "فإنهم منعم عليهم"],
+      "correct": "فإنهم لمحضرون"
+    },
+    {
+      "q": "ما هو واجبنا نحو الوالدين؟",
+      "options": ["الإحسان إليهما وبرهما", "إغضابهما وعصيانهما", "تركهما وحيدين", "عدم الاهتمام بهما"],
+      "correct": "الإحسان إليهما وبرهما"
+    },
+    {
+      "q": "ماذا قال الله عن الظالمين؟",
+      "options": ["ألا لعنة الله على الظالمين", "الله يحب الظالمين", "الله يغفر للظالمين", "الله لا يهتم بالظالمين"],
+      "correct": "ألا لعنة الله على الظالمين"
+    },
+    {
+      "q": "ما هو حكم شهادة الزور؟",
+      "options": ["محرمة وهي من الكبائر", "مباحة أحياناً", "مستحبة", "واجبة"],
+      "correct": "محرمة وهي من الكبائر"
+    },
+    {
+      "q": "كيف يكون الرياء بالأفعال؟",
+      "options": ["بالتظاهر بالخشوع ووسم الجبهة", "بالصدق في العمل", "بإخفاء العبادة", "بترك العمل"],
+      "correct": "بالتظاهر بالخشوع ووسم الجبهة"
+    },
+    {
+      "q": "ما هو الرياء بالأقوال؟",
+      "options": ["المراءاة بالأمر بالمعروف والنهي عن المنكر كذباً", "الصدق في القول", "الكلام الحسن", "النصيحة الصادقة"],
+      "correct": "المراءاة بالأمر بالمعروف والنهي عن المنكر كذباً"
+    },
+    {
+      "q": "ماذا يجب على المسلم عند رؤية سوء تصرفات المرائين؟",
+      "options": ["ألا ينسبها إلى الإسلام", "أن ينسبها إلى الإسلام", "أن يشجعهم", "أن يقلدهم"],
+      "correct": "ألا ينسبها إلى الإسلام"
+    },
+    {
+      "q": "ما هو حكم من مات على الشرك؟",
+      "options": ["حبط عمله وهو في الآخرة من الخاسرين", "يغفر له", "يدخل الجنة مباشرة", "يعطى فرصة ثانية"],
+      "correct": "حبط عمله وهو في الآخرة من الخاسرين"
+    },
+    {
+      "q": "كيف يكون الإشراك بالله؟",
+      "options": ["بأن يدعو مع الله إلهاً آخر", "بأن يصلي لله فقط", "بأن يتصدق", "بأن يصوم"],
+      "correct": "بأن يدعو مع الله إلهاً آخر"
+    },
+    {
+      "q": "ما هو عقوق الوالدين؟",
+      "options": ["أن يغضبهما أو يسيء إليهما", "أن يطيعهما", "أن يساعدهما", "أن يحبهما"],
+      "correct": "أن يغضبهما أو يسيء إليهما"
+    },
+    {
+      "q": "ماذا قال الرسول عن قتل المسلم؟",
+      "options": ["من قتل مؤمناً متعمداً فجزاؤه جهنم", "يغفر له", "يكفر عنه بالصدقة", "يعاقب قليلاً"],
+      "correct": "من قتل مؤمناً متعمداً فجزاؤه جهنم"
+    },
+    {
+      "q": "ما هو حكم أكل الربا؟",
+      "options": ["محرم وهو من الكبائر", "مباح", "مستحب", "واجب"],
+      "correct": "محرم وهو من الكبائر"
+    },
+    {
+      "q": "ماذا قال الله عن الربا؟",
+      "options": ["الذين يأكلون الربا لا يقومون إلا كما يقوم الذي يتخبطه الشيطان من المس", "الله يحب آكلي الربا", "الربا حلال", "الربا ليس له عقاب"],
+      "correct": "الذين يأكلون الربا لا يقومون إلا كما يقوم الذي يتخبطه الشيطان من المس"
+    },
+    {
+      "q": "ما هو حكم أموال اليتيم؟",
+      "options": ["حرام أكلها بالباطل", "حلال أكلها", "مباح أكلها", "مستحب أكلها"],
+      "correct": "حرام أكلها بالباطل"
+    },
+    {
+      "q": "ماذا قال الله عن أموال اليتيم؟",
+      "options": ["إن الذين يأكلون أموال اليتامى ظلماً إنما يأكلون في بطونهم ناراً", "حلال لهم", "مباح لهم", "لا عقاب عليهم"],
+      "correct": "إن الذين يأكلون أموال اليتامى ظلماً إنما يأكلون في بطونهم ناراً"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هو الفرق بين الرياء والسمعة من حيث التعريف؟",
+      "options": ["الرياء: إظهار العبادة لقصد رؤية الناس، السمعة: إظهارها لقصد سماعهم", "لا فرق بينهما", "السمعة أفضل", "الرياء أسهل"],
+      "correct": "الرياء: إظهار العبادة لقصد رؤية الناس، السمعة: إظهارها لقصد سماعهم"
+    },
+    {
+      "q": "ما هي مراتب الرياء حسب خطورتها؟",
+      "options": ["الرياء في العقيدة (النفاق) ثم في الطاعات ثم في المباحات", "كلها متساوية", "الرياء في المباحات أخطر", "الرياء في الطاعات أخف"],
+      "correct": "الرياء في العقيدة (النفاق) ثم في الطاعات ثم في المباحات"
+    },
+    {
+      "q": "كيف يمكن للمسلم أن يحمي نفسه من الرياء؟",
+      "options": ["بالإخلاص لله وتذكر عظمته وعقابه", "بترك العبادات", "بإخفاء الإيمان", "بعدم الاهتمام بالدين"],
+      "correct": "بالإخلاص لله وتذكر عظمته وعقابه"
+    },
+    {
+      "q": "ما هو حكم الرياء في الصدقة؟",
+      "options": ["يبطل أجرها ويحبط العمل", "يزيد أجرها", "لا يؤثر عليها", "يجعلها مستحبة"],
+      "correct": "يبطل أجرها ويحبط العمل"
+    },
+    {
+      "q": "ماذا قال الله عن المنافقين في القرآن؟",
+      "options": ["إن المنافقين في الدرك الأسفل من النار", "المنافقون في الجنة", "المنافقون لا يعاقبون", "المنافقون مغفور لهم"],
+      "correct": "إن المنافقين في الدرك الأسفل من النار"
+    },
+    {
+      "q": "ما هي علامات المنافق حسب الحديث؟",
+      "options": ["إذا حدث كذب، إذا وعد أخلف، إذا اؤتمن خان", "إذا حدث صدق، إذا وعد أوفى، إذا اؤتمن أدى", "يصلي دائماً", "يصوم كثيراً"],
+      "correct": "إذا حدث كذب، إذا وعد أخلف، إذا اؤتمن خان"
+    },
+    {
+      "q": "كيف يكون الرياء في الهيئة والمظهر؟",
+      "options": ["بإطالة اللحية أو تغيير الهيئة للرياء", "بالملابس العادية", "بعدم الاهتمام بالمظهر", "بالملابس البسيطة"],
+      "correct": "بإطالة اللحية أو تغيير الهيئة للرياء"
+    },
+    {
+      "q": "ما هو الرياء الخفي؟",
+      "options": ["ما يختلج في القلب ويخشى منه حتى على الصالحين", "الرياء الظاهر للجميع", "الرياء الذي لا يضر", "الرياء المقبول"],
+      "correct": "ما يختلج في القلب ويخشى منه حتى على الصالحين"
+    },
+    {
+      "q": "كيف نعالج داء الرياء؟",
+      "options": ["بمجاهدة النفس وتعويدها على الإخلاص", "بترك العبادات", "بالإكثار من الرياء", "بعدم الاهتمام"],
+      "correct": "بمجاهدة النفس وتعويدها على الإخلاص"
+    },
+    {
+      "q": "ما هو الفرق بين الرياء والتفاخر؟",
+      "options": ["الرياء في العبادات والتفاخر في الدنيا", "لا فرق بينهما", "التفاخر أفضل", "الرياء أسهل"],
+      "correct": "الرياء في العبادات والتفاخر في الدنيا"
+    },
+    {
+      "q": "ماذا قال ابن القيم عن الرياء؟",
+      "options": ["الرياء أشد على صاحبه من ضرر السراق", "الرياء مفيد", "الرياء لا ضرر فيه", "الرياء مستحب"],
+      "correct": "الرياء أشد على صاحبه من ضرر السراق"
+    },
+    {
+      "q": "ما هو حكم الرياء في الحج؟",
+      "options": ["يبطل الثواب ويحبط العمل", "يزيد الثواب", "لا يؤثر", "يجعله واجباً"],
+      "correct": "يبطل الثواب ويحبط العمل"
+    },
+    {
+      "q": "كيف يكون الرياء في العلم؟",
+      "options": ["بطلب العلم للجاه والمنصب", "بطلب العلم لله", "بإخفاء العلم", "بعدم التعليم"],
+      "correct": "بطلب العلم للجاه والمنصب"
+    },
+    {
+      "q": "ما هو الرياء في الجهاد؟",
+      "options": ["القتال ليراه الناس لا لله", "القتال لله فقط", "القتال للدفاع", "القتال للحرية"],
+      "correct": "القتال ليراه الناس لا لله"
+    },
+    {
+      "q": "ماذا قال الله عن المرائين في الصلاة؟",
+      "options": ["فويل للمصلين الذين هم عن صلاتهم ساهون", "أولئك هم المفلحون", "أولئك في الجنة", "أولئك مغفور لهم"],
+      "correct": "فويل للمصلين الذين هم عن صلاتهم ساهون"
+    },
+    {
+      "q": "ما هو الرياء في الصيام؟",
+      "options": ["إظهار التعب والجوع للرياء", "الصيام في secret", "الصيام لله فقط", "عدم الصيام"],
+      "correct": "إظهار التعب والجوع للرياء"
+    },
+    {
+      "q": "كيف يكون الرياء في الدعاء؟",
+      "options": ["برفع الصوت والتظاهر بالخشوع للرياء", "بالدعاء في الخفاء", "بالصمت في الدعاء", "بعدم الدعاء"],
+      "correct": "برفع الصوت والتظاهر بالخشوع للرياء"
+    },
+    {
+      "q": "ما هو عقاب المرائي يوم القيامة؟",
+      "options": ["يُؤمر به إلى النار", "يدخل الجنة", "يعاقب قليلاً", "يغفر له"],
+      "correct": "يُؤمر به إلى النار"
+    },
+    {
+      "q": "ماذا قال الرسول عن المرائين؟",
+      "options": ["إن أخوف ما أخاف عليكم الشرك الأصغر: الرياء", "الرياء ليس خطيراً", "الرياء مستحب", "الرياء واجب"],
+      "correct": "إن أخوف ما أخاف عليكم الشرك الأصغر: الرياء"
+    },
+    {
+      "q": "كيف يمكن التخلص من الرياء؟",
+      "options": ["بالإكثار من الأعمال الخفية", "بإظهار جميع الأعمال", "بعدم العمل أبداً", "بالابتعاد عن الناس"],
+      "correct": "بالإكثار من الأعمال الخفية"
+    },
+    {
+      "q": "ما هو الرياء في القراءة؟",
+      "options": ["إطالة القراءة في الصلاة للرياء", "القراءة سراً", "القراءة لله فقط", "عدم القراءة"],
+      "correct": "إطالة القراءة في الصلاة للرياء"
+    },
+    {
+      "q": "كيف يكون الرياء في الخشوع؟",
+      "options": ["بالتظاهر بالبكاء والخضوع للرياء", "بالخشوع الحقيقي", "بعدم الخشوع", "بالضحك في الصلاة"],
+      "correct": "بالتظاهر بالبكاء والخضوع للرياء"
+    },
+    {
+      "q": "ما هو الرياء في اللباس؟",
+      "options": ["لبس الملابس الدينية للرياء", "الملابس العادية", "عدم الاهتمام بالملابس", "الملابس الفاخرة"],
+      "correct": "لبس الملابس الدينية للرياء"
+    },
+    {
+      "q": "كيف يكون الرياء في المشي؟",
+      "options": ["المشي بخشوع وتواضع مزيف للرياء", "المشي الطبيعي", "الجري السريع", "المشي بسرعة"],
+      "correct": "المشي بخشوع وتواضع مزيف للرياء"
+    },
+    {
+      "q": "ما هو الرياء في الكلام؟",
+      "options": ["استعمال الألفاظ الدينية والعلمية للرياء", "الكلام العادي", "الصمت الدائم", "الكلام الكثير"],
+      "correct": "استعمال الألفاظ الدينية والعلمية للرياء"
+    },
+    {
+      "q": "كيف يكون الرياء في مجالس العلم؟",
+      "options": ["بإظهار العلم والسؤال للرياء", "بالصمت في المجلس", "بعدم الحضور", "بالنوم في المجلس"],
+      "correct": "بإظهار العلم والسؤال للرياء"
+    },
+    {
+      "q": "ما هو الرياء في الذكر؟",
+      "options": ["إطالة الذكر وجهره للرياء", "الذكر سراً", "عدم الذكر", "الذكر القليل"],
+      "correct": "إطالة الذكر وجهره للرياء"
+    },
+    {
+      "q": "كيف يكون الرياء في الأمر بالمعروف؟",
+      "options": ["بالأمر بالمعروف للرياء دون عمل", "بالأمر بالمعروف والعمل به", "بترك الأمر بالمعروف", "بعدم الاهتمام"],
+      "correct": "بالأمر بالمعروف للرياء دون عمل"
+    },
+    {
+      "q": "ما هو الرياء في النهي عن المنكر؟",
+      "options": ["بالنهي عن المنكر للرياء مع فعله", "بالنهي عن المنكر وتركه", "بترك النهي", "بفعل المنكر"],
+      "correct": "بالنهي عن المنكر للرياء مع فعله"
+    },
+    {
+      "q": "كيف يكون الرياء في بناء المساجد؟",
+      "options": ["ببنائها للرياء والسمعة", "ببنائها لله", "بعدم البناء", "بهدم المساجد"],
+      "correct": "ببنائها للرياء والسمعة"
+    },
+    {
+      "q": "ما هو الرياء في الصدقات؟",
+      "options": ["بإعطاء الصدقة للرياء مع المنة", "بإعطائها في الخفاء", "بعدم إعطائها", "بأخذ الصدقات"],
+      "correct": "بإعطاء الصدقة للرياء مع المنة"
+    },
+    {
+      "q": "كيف يكون الرياء في الضيافة؟",
+      "options": ["بالإكثار من الضيافة للرياء", "بالضيافة العادية", "بعدم الضيافة", "بطلب الضيافة"],
+      "correct": "بالإكثار من الضيافة للرياء"
+    },
+    {
+      "q": "ما هو الرياء في الزهد؟",
+      "options": ["بإظهار الزهد في الدنيا للرياء", "بالزهد الحقيقي", "بعدم الزهد", "بالحرص على الدنيا"],
+      "correct": "بإظهار الزهد في الدنيا للرياء"
+    },
+    {
+      "q": "كيف يكون الرياء في التواضع؟",
+      "options": ["بإظهار التواضع كذباً للرياء", "بالتواضع الحقيقي", "بالتكبر", "بعدم الاهتمام"],
+      "correct": "بإظهار التواضع كذباً للرياء"
+    },
+    {
+      "q": "ما هو الرياء في الحلم؟",
+      "options": ["بكظم الغيظ للرياء مع القدرة على الانتقام", "بالحلم الحقيقي", "بالغضب السريع", "بعدم التحكم"],
+      "correct": "بكظم الغيظ للرياء مع القدرة على الانتقام"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الثالث
+                // بداية أسئلة الفصل الرابع
+               {
+  "id": 4,
+  "silver": [
+    {
+      "q": "ما معنى كلمة 'يلج' في الآية الكريمة؟",
+      "options": ["يدخل", "يخرج", "يصعد", "ينزل"],
+      "correct": "يدخل"
+    },
+    {
+      "q": "ما معنى 'لا يعزب عنه' في سياق الآية؟",
+      "options": ["لا يغيب عنه", "لا يفهمه", "لا يعرفه", "لا يحبه"],
+      "correct": "لا يغيب عنه"
+    },
+    {
+      "q": "ماذا يعني 'معاجزين' في القرآن الكريم؟",
+      "options": ["ظانين عجزنا", "مسرعين", "متكبرين", "خائفين"],
+      "correct": "ظانين عجزنا"
+    },
+    {
+      "q": "ما المقصود بـ'رجزا' في الآية؟",
+      "options": ["عذاب شديد", "نعمة", "مطر", "خير"],
+      "correct": "عذاب شديد"
+    },
+    {
+      "q": "ماذا تعني 'مزقتم' في النص القرآني؟",
+      "options": ["قطعتم", "جمعتم", "بنيتتم", "زرعتم"],
+      "correct": "قطعتم"
+    },
+    {
+      "q": "ما معنى 'به جنة' في الآية؟",
+      "options": ["به جنون", "به جمال", "به قوة", "به علم"],
+      "correct": "به جنون"
+    },
+    {
+      "q": "ماذا يقصد بـ'بين أيديهم'؟",
+      "options": ["أمامهم", "خلفهم", "فوقهم", "تحتهم"],
+      "correct": "أمامهم"
+    },
+    {
+      "q": "ما معنى 'نخسف بهم الأرض'؟",
+      "options": ["نجعل الأرض تغور بهم", "نرفعهم عن الأرض", "ننزل عليهم المطر", "نظهرهم للناس"],
+      "correct": "نجعل الأرض تغور بهم"
+    },
+    {
+      "q": "ماذا يعني 'كسفا' في القرآن؟",
+      "options": ["قطعاً", "نوراً", "رحمة", "عذاباً"],
+      "correct": "قطعاً"
+    },
+    {
+      "q": "ما المقصود بـ'منيب' في الآية؟",
+      "options": ["راجع إلى ربه مطيع", "عاصٍ لله", "جاهل", "متكبر"],
+      "correct": "راجع إلى ربه مطيع"
+    },
+    {
+      "q": "ماذا تعني 'أوبي معه' في قصة داود؟",
+      "options": ["ترجع معه التسبيح", "تهرب منه", "تعصيه", "تخونه"],
+      "correct": "ترجع معه التسبيح"
+    },
+    {
+      "q": "ما معنى 'سابغات' في الآية؟",
+      "options": ["دروع واسعة", "سيوف حادة", "خيول سريعة", "أقواس قوية"],
+      "correct": "دروع واسعة"
+    },
+    {
+      "q": "ماذا يقصد بـ'قدر في السرد'؟",
+      "options": ["أحكم صنعتك في النسج", "أسرع في العمل", "أبطأ في التنفيذ", "أهمل الجودة"],
+      "correct": "أحكم صنعتك في النسج"
+    },
+    {
+      "q": "ما معنى 'غدوها شهر'؟",
+      "options": ["مسيرها من الصباح إلى الزوال يقطعه الراكب في شهر", "مسيرها ساعة", "مسيرها يوم", "مسيرها أسبوع"],
+      "correct": "مسيرها من الصباح إلى الزوال يقطعه الراكب في شهر"
+    },
+    {
+      "q": "ماذا يعني 'عين القطر'؟",
+      "options": ["معدن النحاس الذائب", "بئر الماء", "نهر جاري", "عين ماء"],
+      "correct": "معدن النحاس الذائب"
+    },
+    {
+      "q": "ما المقصود بـ'يزغ منهم'؟",
+      "options": ["يمل عن الطاعة ويخالف", "يطيع وينقاد", "يساعد ويعين", "يتفوق ويسبق"],
+      "correct": "يمل عن الطاعة ويخالف"
+    },
+    {
+      "q": "ماذا تعني 'محاريب'؟",
+      "options": ["قصور أو مساجد", "حدائق", "أسواق", "مزارع"],
+      "correct": "قصور أو مساجد"
+    },
+    {
+      "q": "ما معنى 'تماثيل'؟",
+      "options": ["صور مجسمة", "رسومات", "كتابات", "نقوش"],
+      "correct": "صور مجسمة"
+    },
+    {
+      "q": "ماذا يقصد بـ'جفان'؟",
+      "options": ["قصاع كبيرة للطعام", "أكواب صغيرة", "صحون صغيرة", "قدور صغيرة"],
+      "correct": "قصاع كبيرة للطعام"
+    },
+    {
+      "q": "ما معنى 'كالجواب'؟",
+      "options": ["كالجوابي (الحوض الكبير)", "كالجبال", "كالأنهار", "كالسهول"],
+      "correct": "كالجوابي (الحوض الكبير)"
+    },
+    {
+      "q": "ماذا يعني 'راسيات'؟",
+      "options": ["ثابتات", "متحركات", "طائرات", "غارقات"],
+      "correct": "ثابتات"
+    },
+    {
+      "q": "ما المقصود بـ'دابة الأرض'؟",
+      "options": ["حشرة الأرضة", "فأر الأرض", "ثعبان الأرض", "عقرب الأرض"],
+      "correct": "حشرة الأرضة"
+    },
+    {
+      "q": "ماذا تعني 'منسأته'؟",
+      "options": ["عصاه", "سيفه", "درعه", "تاجه"],
+      "correct": "عصاه"
+    },
+    {
+      "q": "ما معنى 'خر'؟",
+      "options": ["سقط", "قام", "طار", "سبح"],
+      "correct": "سقط"
+    },
+    {
+      "q": "ماذا يقصد بـ'آية'؟",
+      "options": ["علامة دالة على قدرة الله", "قصيدة", "قصة", "أسطورة"],
+      "correct": "علامة دالة على قدرة الله"
+    },
+    {
+      "q": "ما معنى 'جنتان'؟",
+      "options": ["بستانان", "قصران", "نهران", "جبلان"],
+      "correct": "بستانان"
+    },
+    {
+      "q": "ماذا يعني 'سيل العرم'؟",
+      "options": ["سيل المطر الشديد أو السد", "نهر عظيم", "بحر واسع", "مطر خفيف"],
+      "correct": "سيل المطر الشديد أو السد"
+    },
+    {
+      "q": "ما المقصود بـ'أكل خمط'؟",
+      "options": ["مأكول مر", "مأكول حلو", "مأكول حامض", "مأكول لاذع"],
+      "correct": "مأكول مر"
+    },
+    {
+      "q": "ماذا تعني 'أثل'؟",
+      "options": ["شجر صحراوي لا ثمر له", "شجر مثمر", "شجر طبي", "شجر زينة"],
+      "correct": "شجر صحراوي لا ثمر له"
+    },
+    {
+      "q": "ما معنى 'سدر'؟",
+      "options": ["نبق", "تفاح", "عنب", "تمر"],
+      "correct": "نبق"
+    },
+    {
+      "q": "ماذا يقصد بـ'قدرنا فيها السير'؟",
+      "options": ["جعلناه على مراحل متقاربة", "جعلناه صعباً", "جعلناه مستحيلاً", "جعلناه غير آمن"],
+      "correct": "جعلناه على مراحل متقاربة"
+    },
+    {
+      "q": "ما معنى 'مزقناهم'؟",
+      "options": ["فرقناهم", "جمعناهم", "وحدناهم", "أعطيناهم"],
+      "correct": "فرقناهم"
+    },
+    {
+      "q": "ماذا يعني 'ظهير'؟",
+      "options": ["معين", "عدو", "غريب", "صديق"],
+      "correct": "معين"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هو أول شيء بدأت به سورة سبأ؟",
+      "options": ["الحمد لله", "البسملة", "القسم", "الاستعاذة"],
+      "correct": "الحمد لله"
+    },
+    {
+      "q": "ماذا قال الذين كفروا عن الساعة؟",
+      "options": ["لا تأتينا الساعة", "الساعة قريبة", "نحن ننتظر الساعة", "الساعة جاءت"],
+      "correct": "لا تأتينا الساعة"
+    },
+    {
+      "q": "كيف رد الرسول على الذين كفروا في إنكارهم للساعة؟",
+      "options": ["بلى وربي لتأتينكم", "أنتم محقون", "لا أعلم", "ربما تأتي"],
+      "correct": "بلى وربي لتأتينكم"
+    },
+    {
+      "q": "ماذا يجزى الذين آمنوا وعملوا الصالحات؟",
+      "options": ["مغفرة ورزق كريم", "عذاب أليم", "حرمان من الجنة", "عذاب مؤقت"],
+      "correct": "مغفرة ورزق كريم"
+    },
+    {
+      "q": "ماذا يعلم الذين أوتوا العلم عن القرآن؟",
+      "options": ["أنه الحق", "أنه كذب", "أنه شعر", "أنه سحر"],
+      "correct": "أنه الحق"
+    },
+    {
+      "q": "كيف وصف الله نفسه في أول سورة سبأ؟",
+      "options": ["الحكيم الخبير", "الغفور الرحيم", "العزيز الحكيم", "السميع البصير"],
+      "correct": "الحكيم الخبير"
+    },
+    {
+      "q": "ماذا قال الكفار سخرية عن النبي صلى الله عليه وسلم؟",
+      "options": ["هل ندلكم على رجل ينبئكم إذا مزقتم", "هذا رسول كريم", "نحن نؤمن به", "هذا ساحر"],
+      "correct": "هل ندلكم على رجل ينبئكم إذا مزقتم"
+    },
+    {
+      "q": "ما عاقبة الذين لا يؤمنون بالآخرة؟",
+      "options": ["في العذاب والضلال البعيد", "في الجنة", "في النعيم", "في الراحة"],
+      "correct": "في العذاب والضلال البعيد"
+    },
+    {
+      "q": "ماذا أعطى الله داود عليه السلام؟",
+      "options": ["فضلاً منه", "مالاً كثيراً", "مملكة واسعة", "قوة جسدية"],
+      "correct": "فضلاً منه"
+    },
+    {
+      "q": "ماذا كانت تعمل الجبال مع داود؟",
+      "options": ["تسبح معه", "تتحرك معه", "تخضع له", "تطيع أوامره"],
+      "correct": "تسبح معه"
+    },
+    {
+      "q": "ماذا سخر الله لسليمان عليه السلام؟",
+      "options": ["الريح", "الماء", "النار", "التراب"],
+      "correct": "الريح"
+    },
+    {
+      "q": "كم كان غدو الريح ورواحها؟",
+      "options": ["شهر ذهاب وشهر إياب", "يوم ذهاب ويوم إياب", "أسبوع ذهاب وأسبوع إياب", "سنة ذهاب وسنة إياب"],
+      "correct": "شهر ذهاب وشهر إياب"
+    },
+    {
+      "q": "ماذا كان يعمل الجن لسليمان؟",
+      "options": ["محاريب وتماثيل", "زراعة", "رعي", "تجارة"],
+      "correct": "محاريب وتماثيل"
+    },
+    {
+      "q": "ماذا قال الله لآل داود؟",
+      "options": ["اعملوا شكراً", "اعملوا طاعة", "اعملوا عبادة", "اعملوا جهاداً"],
+      "correct": "اعملوا شكراً"
+    },
+    {
+      "q": "كيف علم الجن بموت سليمان؟",
+      "options": ["دابة الأرض أكلت عصاه", "رأوه ميتاً", "سمعوا النبأ", "أخبرهم ملك"],
+      "correct": "دابة الأرض أكلت عصاه"
+    },
+    {
+      "q": "ماذا كانت آية سبأ في مسكنهم؟",
+      "options": ["جنتان عن يمين وشمال", "قصر عظيم", "نهر جاري", "كنز مدفون"],
+      "correct": "جنتان عن يمين وشمال"
+    },
+    {
+      "q": "ماذا فعل سبأ عندما أعرضوا؟",
+      "options": ["أرسل الله عليهم سيل العرم", "أعطاهم المزيد", "عاقبهم بالجفاف", "أهلكهم بالزلزال"],
+      "correct": "أرسل الله عليهم سيل العرم"
+    },
+    {
+      "q": "ماذا طلب قوم سبأ من ربهم؟",
+      "options": ["بعد بين أسفارنا", "زيادة في الرزق", "المزيد من الجنان", "النصر على الأعداء"],
+      "correct": "بعد بين أسفارنا"
+    },
+    {
+      "q": "ماذا ظن إبليس في الناس؟",
+      "options": ["أنه سيضلهم", "أنهم سيعصون", "أنهم سيطيعون", "أنهم سيهتدون"],
+      "correct": "أنه سيضلهم"
+    },
+    {
+      "q": "من الذي اتبع إبليس؟",
+      "options": ["الكفار", "المؤمنون", "الملائكة", "الأنبياء"],
+      "correct": "الكفار"
+    },
+    {
+      "q": "ما الذي لا يملكه الذين يدعون من دون الله؟",
+      "options": ["مثقال ذرة", "ملك السماوات", "ملك الأرض", "القدرة على الخلق"],
+      "correct": "مثقال ذرة"
+    },
+    {
+      "q": "متى تنفع الشفاعة عند الله؟",
+      "options": ["لمن أذن له", "للجميع", "للملائكة فقط", "للأنبياء فقط"],
+      "correct": "لمن أذن له"
+    },
+    {
+      "q": "ماذا قالت الملائكة عندما سئلوا ماذا قال ربكم؟",
+      "options": ["قال الحق", "قال الرحمة", "قال المغفرة", "قال العدل"],
+      "correct": "قال الحق"
+    },
+    {
+      "q": "ما أهم ما ترشد إليه آيات سورة سبأ؟",
+      "options": ["وجوب حمد الله وشكره", "وجوب الصيام", "وجوب الزكاة", "وجوب الحج"],
+      "correct": "وجوب حمد الله وشكره"
+    },
+    {
+      "q": "ما الذي يجب على المسلم تجاه أخيه إذا زل؟",
+      "options": ["ستره وإرشاده", "فضحه", "هجره", "إيذاؤه"],
+      "correct": "ستره وإرشاده"
+    },
+    {
+      "q": "ماذا قال الرسول عن من يسر على معسر؟",
+      "options": ["يسر الله عليه في الدنيا والآخرة", "يعطيه مالاً", "يغفر له ذنبه", "يدخله الجنة"],
+      "correct": "يسر الله عليه في الدنيا والآخرة"
+    },
+    {
+      "q": "ماذا يحدث للذين يتلون كتاب الله ويتدارسونه؟",
+      "options": ["تنزل عليهم السكينة", "يعطون مالاً", "يظهر لهم ملك", "ينزل عليهم مطر"],
+      "correct": "تنزل عليهم السكينة"
+    },
+    {
+      "q": "ما جزاء من سلك طريقاً يلتمس فيه علماً؟",
+      "options": ["سهل الله له طريقاً إلى الجنة", "أعطاه علماً", "رفع درجته", "غفر له ذنبه"],
+      "correct": "سهل الله له طريقاً إلى الجنة"
+    },
+    {
+      "q": "ماذا قال الرسول عن الدين؟",
+      "options": ["الدين النصيحة", "الدين الصيام", "الدين الصلاة", "الدين الزكاة"],
+      "correct": "الدين النصيحة"
+    },
+    {
+      "q": "من هو أول من خاط الثياب ولبسها؟",
+      "options": ["إدريس عليه السلام", "آدم عليه السلام", "نوح عليه السلام", "إبراهيم عليه السلام"],
+      "correct": "إدريس عليه السلام"
+    },
+    {
+      "q": "ما أول ما يقضى بين الناس يوم القيامة؟",
+      "options": ["الدماء", "الأموال", "الأعراض", "الديون"],
+      "correct": "الدماء"
+    },
+    {
+      "q": "ما هي السبع الموبقات؟",
+      "options": ["الكبائر السبع", "الصغائر السبع", "العبادات السبع", "الفضائل السبع"],
+      "correct": "الكبائر السبع"
+    },
+    {
+      "q": "ماذا قال الرسول عن من غشنا؟",
+      "options": ["ليس منا", "هو مؤمن", "هو مسلم", "هو صالح"],
+      "correct": "ليس منا"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما الحكمة من تسبيح الجبال مع داود؟",
+      "options": ["بيان فضل داود وقدرة الله", "لتسلية داود", "لحماية داود", "لتعليم داود"],
+      "correct": "بيان فضل داود وقدرة الله"
+    },
+    {
+      "q": "ما الدليل من سورة سبأ على أن العلم يزيد الإيمان؟",
+      "options": ["قول الذين أوتوا العلم: إنه للحق", "قول الكفار: لا تأتينا الساعة", "تسبيح الجبال", "قصة سليمان"],
+      "correct": "قول الذين أوتوا العلم: إنه للحق"
+    },
+    {
+      "q": "ما العبرة من قصة سليمان مع الجن؟",
+      "options": ["أنهم لا يعلمون الغيب", "أنهم أقوياء", "أنهم أذكياء", "أنهم مطيعون"],
+      "correct": "أنهم لا يعلمون الغيب"
+    },
+    {
+      "q": "ما الذي يدل عليه تسخير الريح لسليمان؟",
+      "options": ["قدرة الله المطلقة", "ذكاء سليمان", "قوة الجن", "ضعف البشر"],
+      "correct": "قدرة الله المطلقة"
+    },
+    {
+      "q": "ما الحكمة من إخفاء موت سليمان؟",
+      "options": ["ليعلم الجن أنهم لا يعلمون الغيب", "لحماية المملكة", "لاختبار الجن", "لتعذيب الجن"],
+      "correct": "ليعلم الجن أنهم لا يعلمون الغيب"
+    },
+    {
+      "q": "ما الدليل على أن النعم تزول بالمعاصي؟",
+      "options": ["قصة سبأ", "قصة داود", "قصة سليمان", "قصة الجن"],
+      "correct": "قصة سبأ"
+    },
+    {
+      "q": "ما الذي يجعل الإنسان يشكر النعم؟",
+      "options": ["التفكر في عظمة المنعم", "كثرة المال", "قوة الجسم", "علو المنصب"],
+      "correct": "التفكر في عظمة المنعم"
+    },
+    {
+      "q": "ما الفرق بين شكر داود وشكر قوم سبأ؟",
+      "options": ["داود شكر وقوم سبأ كفروا", "داود كفر وقوم سبأ شكروا", "كلاهما شكر", "كلاهما كفر"],
+      "correct": "داود شكر وقوم سبأ كفروا"
+    },
+    {
+      "q": "ما وجه الإعجاز في قصة دابة الأرض؟",
+      "options": ["إظهار علم الغيب لله وحده", "قوة الدابة", "ضعف العصا", "جهل الجن"],
+      "correct": "إظهار علم الغيب لله وحده"
+    },
+    {
+      "q": "ما الحكمة من ذكر قصص الأنبياء في القرآن؟",
+      "options": ["العبرة والموعظة", "التسلية", "التحدي", "الإطالة"],
+      "correct": "العبرة والموعظة"
+    },
+    {
+      "q": "ما الذي يميز منهج القرآن في عرض القصص؟",
+      "options": ["العبرة والهدف التربوي", "التفصيل الممل", "الإثارة فقط", "الخيال المحض"],
+      "correct": "العبرة والهدف التربوي"
+    },
+    {
+      "q": "ما الدليل على أن الله يحاسب على النعم؟",
+      "options": ["قوله: اعملوا آل داود شكراً", "قصة الجن", "تسبيح الجبال", "تسخير الريح"],
+      "correct": "قوله: اعملوا آل داود شكراً"
+    },
+    {
+      "q": "ما العلاقة بين الشكر واستمرار النعم؟",
+      "options": ["الشكر يزيد النعم", "الشكر ينقص النعم", "لا علاقة بينهما", "الشكر يبطل النعم"],
+      "correct": "الشكر يزيد النعم"
+    },
+    {
+      "q": "ما الذي جعل قوم سبأ يفقدون نعمهم؟",
+      "options": ["كفرهم بأنعم الله", "فقرهم", "حروبهم", "كثرة عددهم"],
+      "correct": "كفرهم بأنعم الله"
+    },
+    {
+      "q": "ما العبرة من تسخير الجن لسليمان؟",
+      "options": ["أن النعم من الله وحده", "أن سليمان قوي", "أن الجن أذلاء", "أن البشر أقوياء"],
+      "correct": "أن النعم من الله وحده"
+    },
+    {
+      "q": "ما الدليل على أن العلم النافع يثمر الإيمان؟",
+      "options": ["قول العلماء: إنه الحق", "قول الكفار: لا تأتينا الساعة", "تسبيح الجبال", "قصة سبأ"],
+      "correct": "قول العلماء: إنه الحق"
+    },
+    {
+      "q": "ما الفرق بين علم الله وعلم البشر؟",
+      "options": ["علم الله مطلق وعلم البشر محدود", "لا فرق", "علم البشر أوسع", "علم الله محدود"],
+      "correct": "علم الله مطلق وعلم البشر محدود"
+    },
+    {
+      "q": "ما الحكمة من إرسال الرسل؟",
+      "options": ["ليبلغوا الناس شرع الله", "ليحكموا الناس", "ليجمعوا الأموال", "ليبنوا المدن"],
+      "correct": "ليبلغوا الناس شرع الله"
+    },
+    {
+      "q": "ما الذي يجعل الإنسان يعتبر بقصص القرآن؟",
+      "options": ["التفكر والتأمل", "الاستعجال", "الجهل", "النسيان"],
+      "correct": "التفكر والتأمل"
+    },
+    {
+      "q": "ما الدليل على أن الله يعلم خائنة الأعين؟",
+      "options": ["قول الله: يعلم خائنة الأعين", "قصة سليمان", "قصة داود", "قصة سبأ"],
+      "correct": "قول الله: يعلم خائنة الأعين"
+    },
+    {
+      "q": "ما العبرة من تعدد النعم في القصص القرآنية؟",
+      "options": ["وجوب الشكر والاعتراف بالمنعم", "التفاخر بالنعم", "احتقار الآخرين", "البخل بالنعم"],
+      "correct": "وجوب الشكر والاعتراف بالمنعم"
+    },
+    {
+      "q": "ما الذي يميز نعم الله عن نعم البشر؟",
+      "options": ["أنها دائمة بشكر الله", "أنها مؤقتة", "أنها قليلة", "أنها ضارة"],
+      "correct": "أنها دائمة بشكر الله"
+    },
+    {
+      "q": "ما الحكمة من اختبار الله للعباد بالنعم؟",
+      "options": ["ليميز الشاكر من الكفور", "ليعذبهم", "ليخذلهم", "ليسخر منهم"],
+      "correct": "ليميز الشاكر من الكفور"
+    },
+    {
+      "q": "ما الدليل على أن الكفر بالنعم يؤدي إلى زوالها؟",
+      "options": ["قصة سبأ", "قصة داود", "قصة سليمان", "قصة الجن"],
+      "correct": "قصة سبأ"
+    },
+    {
+      "q": "ما العلاقة بين العلم والعمل في القرآن؟",
+      "options": ["العلم يدفع إلى العمل", "لا علاقة بينهما", "العلم يمنع العمل", "العمل يمنع العلم"],
+      "correct": "العلم يدفع إلى العمل"
+    },
+    {
+      "q": "ما الذي يجعل القصص القرآنية مؤثرة؟",
+      "options": ["صدقها وواقعيتها", "خيالها", "إطالتها", "غموضها"],
+      "correct": "صدقها وواقعيتها"
+    },
+    {
+      "q": "ما الحكمة من تكرار القصص في القرآن؟",
+      "options": ["التأكيد على العبرة", "النسيان", "قلة المعلومات", "ضعف البلاغة"],
+      "correct": "التأكيد على العبرة"
+    },
+    {
+      "q": "ما الدليل على أن الله يحب الشاكرين؟",
+      "options": ["قوله: اعملوا آل داود شكراً", "قصة الكفار", "قصة الجن", "قصة العرم"],
+      "correct": "قوله: اعملوا آل داود شكراً"
+    },
+    {
+      "q": "ما العبرة من اختلاف استجابة الأمم للرسل؟",
+      "options": ["اختبار للإيمان والكفر", "صدفة", "قوة الرسل", "ضعف الرسل"],
+      "correct": "اختبار للإيمان والكفر"
+    },
+    {
+      "q": "ما الذي يجعل الإنسان يشعر بعظمة الله؟",
+      "options": ["التفكر في مخلوقات الله", "الجهل بالله", "الاعتداد بالنفس", "الاستكبار"],
+      "correct": "التفكر في مخلوقات الله"
+    },
+    {
+      "q": "ما الحكمة من خلق الإنسان ضعيفاً؟",
+      "options": ["ليتذلل إلى الله", "ليتكبر", "ليستغني", "ليعصي"],
+      "correct": "ليتذلل إلى الله"
+    },
+    {
+      "q": "ما الدليل على أن التوكل على الله يجلب الرزق؟",
+      "options": ["قول الله: ومن يتوكل على الله فهو حسبه", "قصة سبأ", "قصة سليمان", "قصة الجن"],
+      "correct": "قول الله: ومن يتوكل على الله فهو حسبه"
+    },
+    {
+      "q": "ما العبرة من تنوع أساليب القرآن في الدعوة؟",
+      "options": ["مراعاة أحوال الناس", "الملل", "الضعف", "القصور"],
+      "correct": "مراعاة أحوال الناس"
+    },
+    {
+      "q": "ما الذي يميز أسلوب القرآن في الرد على الشبهات؟",
+      "options": ["الحجة والمنطق", "التهرب", "الصمت", "الاعتراف بالهزيمة"],
+      "correct": "الحجة والمنطق"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الرابع
+                // بداية أسئلة الفصل الخامس
+                {
+  "id": 5,
+  "silver": [
+    {
+      "q": "ما معنى كلمة 'فاطر' في سورة فاطر؟",
+      "options": ["مبدع", "قادر", "عليم", "رحيم"],
+      "correct": "مبدع"
+    },
+    {
+      "q": "ما معنى 'فأني تؤفكون' في الآية الكريمة؟",
+      "options": ["فكيف تصرفون عن توحيده", "فكيف تؤمنون", "فكيف تكفرون", "فكيف تعبدون"],
+      "correct": "فكيف تصرفون عن توحيده"
+    },
+    {
+      "q": "من هو الغرور الذي ذكر في السورة؟",
+      "options": ["الشيطان", "الدنيا", "الهوى", "النفس"],
+      "correct": "الشيطان"
+    },
+    {
+      "q": "ما معنى 'تذهب نفسك' في الآية؟",
+      "options": ["تهلك نفسك", "تسعد نفسك", "ترضي نفسك", "تغضب نفسك"],
+      "correct": "تهلك نفسك"
+    },
+    {
+      "q": "ما المقصود بـ'حسرات' في السورة؟",
+      "options": ["ندامات شديدة", "أفراح عظيمة", "أحزان بسيطة", "آمال كبيرة"],
+      "correct": "ندامات شديدة"
+    },
+    {
+      "q": "ما هو 'النشور' في قوله تعالى 'كذلك النشور'؟",
+      "options": ["بعث الموتى من القبور", "نزول المطر", "خروج النبات", "شروق الشمس"],
+      "correct": "بعث الموتى من القبور"
+    },
+    {
+      "q": "ما معنى 'العزة' في الآية الكريمة؟",
+      "options": ["الشرف والمنعة", "القوة والغنى", "العلم والحكمة", "الصبر والثبات"],
+      "correct": "الشرف والمنعة"
+    },
+    {
+      "q": "ما معنى 'يمكرون' في السورة؟",
+      "options": ["يدبرون", "يصلحون", "يخافون", "يأملون"],
+      "correct": "يدبرون"
+    },
+    {
+      "q": "ما معنى 'يبور' في قوله تعالى 'ومكر أولئك هو يبور'؟",
+      "options": ["يفسد", "ينجح", "يزيد", "يقل"],
+      "correct": "يفسد"
+    },
+    {
+      "q": "ما معنى 'فرات' في وصف الماء؟",
+      "options": ["شديد العذوبة", "شديد الملوحة", "عكر اللون", "قليل الكمية"],
+      "correct": "شديد العذوبة"
+    },
+    {
+      "q": "ما معنى 'أجاج' في وصف الماء؟",
+      "options": ["شديد الملوحة", "شديد العذوبة", "حلو المذاق", "خفيف القوام"],
+      "correct": "شديد الملوحة"
+    },
+    {
+      "q": "ما معنى 'مواخر' في وصف السفن؟",
+      "options": ["تشق المياه", "تطفو على الماء", "تغوص في الماء", "ترسو في الميناء"],
+      "correct": "تشق المياه"
+    },
+    {
+      "q": "ما هو 'قطمير' الذي ذكر في السورة؟",
+      "options": ["قشرة النواة الرقيقة", "حبة القمح", "ذرة الغبار", "قطرة الماء"],
+      "correct": "قشرة النواة الرقيقة"
+    },
+    {
+      "q": "ما معنى 'مثقلة' في الآية؟",
+      "options": ["نفس أثقلتها الذنوب", "نفس خفيفة من الذنوب", "نفس سعيدة", "نفس متكبرة"],
+      "correct": "نفس أثقلتها الذنوب"
+    },
+    {
+      "q": "ما معنى 'حملها' في قوله تعالى 'إلى حملها'؟",
+      "options": ["ذنوبها التي أثقلتها", "أموالها التي جمعتها", "أولادها التي ربتهم", "أعمالها الصالحة"],
+      "correct": "ذنوبها التي أثقلتها"
+    },
+    {
+      "q": "ما معنى 'الحرور' في السورة؟",
+      "options": ["شدة الحر", "شدة البرد", "شدة الجوع", "شدة العطش"],
+      "correct": "شدة الحر"
+    },
+    {
+      "q": "ما المقصود بـ'الزبر' في الآية الكريمة؟",
+      "options": ["الكتب المنزلة", "الجبال الشاهقة", "البحار العميقة", "الأنهار الجارية"],
+      "correct": "الكتب المنزلة"
+    },
+    {
+      "q": "ما معنى 'نكير' في قوله تعالى 'فكيف كان نكير'؟",
+      "options": ["إنكاري عليهم بالتدمير", "رضاي عنهم", "محبتي لهم", "عفوي عنهم"],
+      "correct": "إنكاري عليهم بالتدمير"
+    },
+    {
+      "q": "كم عدد أجنحة الملائكة كما ذكر في السورة؟",
+      "options": ["مثنى وثلاث ورباع", "واحدة فقط", "أربعة فقط", "ستة فقط"],
+      "correct": "مثنى وثلاث ورباع"
+    },
+    {
+      "q": "ماذا يزيد الله في الخلق كما يشاء؟",
+      "options": ["في الخلق ما يشاء", "في الرزق ما يشاء", "في العلم ما يشاء", "في القوة ما يشاء"],
+      "correct": "في الخلق ما يشاء"
+    },
+    {
+      "q": "من الذي لا ممسك لرحمته إذا فتحها للناس؟",
+      "options": ["لا ممسك لها", "الملائكة تمسكها", "الأنبياء يمسكونها", "الأولياء يمسكونها"],
+      "correct": "لا ممسك لها"
+    },
+    {
+      "q": "ماذا يطلب الله من الناس أن يذكروه؟",
+      "options": ["نعمته عليهم", "قوته عليهم", "غضبه عليهم", "عذابه عليهم"],
+      "correct": "نعمته عليهم"
+    },
+    {
+      "q": "من الذي يكذب الرسول كما كذبت الرسل من قبله؟",
+      "options": ["قومه", "اليهود", "النصارى", "المشركون"],
+      "correct": "قومه"
+    },
+    {
+      "q": "إلى من ترجع الأمور؟",
+      "options": ["إلى الله", "إلى الملائكة", "إلى الأنبياء", "إلى الحكام"],
+      "correct": "إلى الله"
+    },
+    {
+      "q": "ما هو وعد الله الذي هو حق؟",
+      "options": ["البعث والثواب والعقاب", "الرزق والغنى", "الصحة والعافية", "القوة والمنعة"],
+      "correct": "البعث والثواب والعقاب"
+    },
+    {
+      "q": "من الذي يغري الناس بالحياة الدنيا؟",
+      "options": ["الشيطان", "الأصدقاء", "الأهل", "الحكام"],
+      "correct": "الشيطان"
+    },
+    {
+      "q": "من هو العدو الذي يجب اتخاذه عدوا؟",
+      "options": ["الشيطان", "الكفار", "المنافقون", "اليهود"],
+      "correct": "الشيطان"
+    },
+    {
+      "q": "إلى أي شيء يدعو الشيطان حزبه؟",
+      "options": ["ليكونوا من أصحاب السعير", "ليكونوا من أصحاب الجنة", "ليكونوا من الأغنياء", "ليكونوا من الحكام"],
+      "correct": "ليكونوا من أصحاب السعير"
+    },
+    {
+      "q": "ماذا للذين كفروا؟",
+      "options": ["عذاب شديد", "مغفرة وأجر", "رزق وفير", "صحة وعافية"],
+      "correct": "عذاب شديد"
+    },
+    {
+      "q": "ماذا للذين آمنوا وعملوا الصالحات؟",
+      "options": ["مغفرة وأجر كبير", "عذاب شديد", "فقر وحاجة", "مرض وهم"],
+      "correct": "مغفرة وأجر كبير"
+    },
+    {
+      "q": "من الذي يضله الله؟",
+      "options": ["من يشاء", "الكفار فقط", "المنافقون فقط", "المشركون فقط"],
+      "correct": "من يشاء"
+    },
+    {
+      "q": "من الذي يهديه الله؟",
+      "options": ["من يشاء", "المؤمنون فقط", "الصالحون فقط", "المتقون فقط"],
+      "correct": "من يشاء"
+    },
+    {
+      "q": "ماذا يجب أن لا تذهب نفسك عليهم؟",
+      "options": ["حسرات", "أفراح", "آمال", "أحلام"],
+      "correct": "حسرات"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما الذي أرسله الله فأثار سحاباً؟",
+      "options": ["الرياح", "الماء", "النار", "التراب"],
+      "correct": "الرياح"
+    },
+    {
+      "q": "إلى أين ساق الله السحاب؟",
+      "options": ["إلى بلد ميت", "إلى بلد غني", "إلى بلد كبير", "إلى بلد صغير"],
+      "correct": "إلى بلد ميت"
+    },
+    {
+      "q": "ماذا أحيا الله بالماء؟",
+      "options": ["الأرض بعد موتها", "الناس بعد موتهم", "الحيوانات بعد موتها", "النباتات بعد موتها"],
+      "correct": "الأرض بعد موتها"
+    },
+    {
+      "q": "مثل ماذا يكون النشور؟",
+      "options": ["مثل إحياء الأرض", "مثل نزول المطر", "مثل شروق الشمس", "مثل هبوب الرياح"],
+      "correct": "مثل إحياء الأرض"
+    },
+    {
+      "q": "لمن العزة جميعاً؟",
+      "options": ["لله", "للأنبياء", "للملائكة", "للمؤمنين"],
+      "correct": "لله"
+    },
+    {
+      "q": "إلى من يصعد الكلم الطيب؟",
+      "options": ["إلى الله", "إلى السماء", "إلى العرش", "إلى الجنة"],
+      "correct": "إلى الله"
+    },
+    {
+      "q": "ماذا يرفع العمل الصالح؟",
+      "options": ["يرفعه", "ينزله", "يكبره", "يصغره"],
+      "correct": "يرفعه"
+    },
+    {
+      "q": "ماذا للذين يمكرون السيئات؟",
+      "options": ["عذاب شديد", "مغفرة وأجر", "رزق وفير", "صحة وعافية"],
+      "correct": "عذاب شديد"
+    },
+    {
+      "q": "ماذا يكون مكر الذين يمكرون السيئات؟",
+      "options": ["يبور", "ينجح", "يزيد", "ينمو"],
+      "correct": "يبور"
+    },
+    {
+      "q": "من ماذا خلق الله الإنسان أولاً؟",
+      "options": ["من تراب", "من ماء", "من نار", "من هواء"],
+      "correct": "من تراب"
+    },
+    {
+      "q": "ثم من ماذا خلق الله الإنسان؟",
+      "options": ["من نطفة", "من علقة", "من مضغة", "من عظام"],
+      "correct": "من نطفة"
+    },
+    {
+      "q": "ماذا جعل الله من الإنسان؟",
+      "options": ["أزواجاً", "أفراداً", "جماعات", "قبائل"],
+      "correct": "أزواجاً"
+    },
+    {
+      "q": "بماذا تحمل الأنثى وتضع؟",
+      "options": ["بعلم الله", "بقوة الله", "برحمة الله", "بعفو الله"],
+      "correct": "بعلم الله"
+    },
+    {
+      "q": "أين يتم كتابة عمر الإنسان؟",
+      "options": ["في كتاب", "في لوح", " في صحيفة", " في سجل"],
+      "correct": "في كتاب"
+    },
+    {
+      "q": "هل يستوي البحران؟",
+      "options": ["لا يستويان", "نعم يستويان", "أحياناً يستويان", "نادراً ما يستويان"],
+      "correct": "لا يستويان"
+    },
+    {
+      "q": "ما صفة البحر الأول؟",
+      "options": ["عذب فرات", "ملح أجاج", "عكر كدر", "حلو نظيف"],
+      "correct": "عذب فرات"
+    },
+    {
+      "q": "ما صفة البحر الثاني؟",
+      "options": ["ملح أجاج", "عذب فرات", "عكر كدر", "حلو نظيف"],
+      "correct": "ملح أجاج"
+    },
+    {
+      "q": "ماذا يأكل الناس من البحرين؟",
+      "options": ["لحماً طرياً", "نباتاً طازجاً", "ثماراً يابسة", "حبوباً جافة"],
+      "correct": "لحماً طرياً"
+    },
+    {
+      "q": "ماذا يستخرج الناس من البحر؟",
+      "options": ["حلية تلبس", "أموال تنفق", "أسلحة تحارب", "أدوات تعمل"],
+      "correct": "حلية تلبس"
+    },
+    {
+      "q": "ماذا ترى في البحر؟",
+      "options": ["الفلك مواخر", "الأسماك كبيرة", "الأمواج عالية", "المياه عميقة"],
+      "correct": "الفلك مواخر"
+    },
+    {
+      "q": "لماذا ترى الفلك مواخر؟",
+      "options": ["لتبتغوا من فضله", "لتسبحوا فيه", "لتصطادوا فيه", "لتتجولوا فيه"],
+      "correct": "لتبتغوا من فضله"
+    },
+    {
+      "q": "ماذا يرجى من الناس؟",
+      "options": ["لعلهم يشكرون", "لعلهم يؤمنون", "لعلهم يتقون", "لعلهم يصلون"],
+      "correct": "لعلهم يشكرون"
+    },
+    {
+      "q": "ماذا يولج الله في الليل؟",
+      "options": ["النهار", "الظلام", "الضوء", "النور"],
+      "correct": "النهار"
+    },
+    {
+      "q": "ماذا يولج الله في النهار؟",
+      "options": ["الليل", "الظلام", "الضوء", "النور"],
+      "correct": "الليل"
+    },
+    {
+      "q": "ماذا سخر الله؟",
+      "options": ["الشمس والقمر", "النجوم والكواكب", "الجبال والبحار", "الرياح والأمطار"],
+      "correct": "الشمس والقمر"
+    },
+    {
+      "q": "لماذا يجري الشمس والقمر؟",
+      "options": ["لأجل مسمى", "لعبادة الله", "لنفع الناس", "لزينة السماء"],
+      "correct": "لأجل مسمى"
+    },
+    {
+      "q": "من هو رب الناس؟",
+      "options": ["الله", "الملائكة", "الأنبياء", "الحكام"],
+      "correct": "الله"
+    },
+    {
+      "q": "لمن الملك؟",
+      "options": ["لله", "للناس", "للحكام", " للأغنياء"],
+      "correct": "لله"
+    },
+    {
+      "q": "ماذا يملك الذين يدعون من دون الله؟",
+      "options": ["لا يملكون من قطمير", "يملكون الكثير", "يملكون القليل", "يملكون المتوسط"],
+      "correct": "لا يملكون من قطمير"
+    },
+    {
+      "q": "هل يسمع الذين يدعون من دون الله الدعاء؟",
+      "options": ["لا يسمعون", "نعم يسمعون", "أحياناً يسمعون", "نادراً ما يسمعون"],
+      "correct": "لا يسمعون"
+    },
+    {
+      "q": "لو سمعوا فهل يستجيبون؟",
+      "options": ["لا يستجيبون", "نعم يستجيبون", "أحياناً يستجيبون", "نادراً ما يستجيبون"],
+      "correct": "لا يستجيبون"
+    },
+    {
+      "q": "ماذا سيفعلون يوم القيامة؟",
+      "options": ["يكفرون بشرككم", "يشفعون لكم", "يدعون لكم", "يساعدونكم"],
+      "correct": "يكفرون بشرككم"
+    },
+    {
+      "q": "من الذي ينبئك مثل خبير؟",
+      "options": ["لا أحد", "الملائكة", "الأنبياء", "الأولياء"],
+      "correct": "لا أحد"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هو أول شيء خلقه الله؟",
+      "options": ["القلم", "العرش", "الماء", "النور"],
+      "correct": "القلم"
+    },
+    {
+      "q": "ماذا أمر الله القلم أن يكتب؟",
+      "options": ["ما هو كائن إلى يوم القيامة", "أسماء الأنبياء", "أسماء أهل الجنة", "أسماء أهل النار"],
+      "correct": "ما هو كائن إلى يوم القيامة"
+    },
+    {
+      "q": "ما معنى 'فاطر السماوات والأرض'؟",
+      "options": ["مبدعهما وخالقهما", "مدبرهما", "مالكهما", "رازقهما"],
+      "correct": "مبدعهما وخالقهما"
+    },
+    {
+      "q": "ما هي 'ملائكة ذوي أجنحة'؟",
+      "options": ["ملائكة لها أجنحة مختلفة العدد", "ملائكة بلا أجنحة", "ملائكة ذات جناح واحد", "ملائكة ذات أجنحة متساوية"],
+      "correct": "ملائكة لها أجنحة مختلفة العدد"
+    },
+    {
+      "q": "ما معنى 'يضاعف لمن يشاء'؟",
+      "options": ["يضاعف الأجر والثواب", "يضاعف العذاب", "يضاعف الرزق", "يضاعف القوة"],
+      "correct": "يضاعف الأجر والثواب"
+    },
+    {
+      "q": "ما هو 'الرحمة' التي لا ممسك لها؟",
+      "options": ["رحمة الله", "رحمة الوالدين", "رحمة الحكام", "رحمة الأغنياء"],
+      "correct": "رحمة الله"
+    },
+    {
+      "q": "ما معنى 'فاطر السماوات والأرض'؟",
+      "options": ["خالقهما وموجدهما", "مدبرهما", "مالكهما", "رازقهما"],
+      "correct": "خالقهما وموجدهما"
+    },
+    {
+      "q": "ما هو 'الكتاب' الذي ذكر في السورة؟",
+      "options": ["القرآن الكريم", "التوراة", "الإنجيل", "الزبور"],
+      "correct": "القرآن الكريم"
+    },
+    {
+      "q": "ما معنى 'ما يفتح الله للناس من رحمة'؟",
+      "options": ["ما يمنحهم من خير", "ما يعطيهم من مال", "ما يهبهم من قوة", "ما يمنحهم من علم"],
+      "correct": "ما يمنحهم من خير"
+    },
+    {
+      "q": "ما معنى 'فلا ممسك لها'؟",
+      "options": ["لا يستطيع أحد منعها", "لا يستطيع أحد إعطاءها", "لا يستطيع أحد زيادةها", "لا يستطيع أحد نقصها"],
+      "correct": "لا يستطيع أحد منعها"
+    },
+    {
+      "q": "ما معنى 'وما يمسك'؟",
+      "options": ["ما يمنع من الخير", "ما يعطي من الخير", "ما يزيد من الخير", "ما ينقص من الخير"],
+      "correct": "ما يمنع من الخير"
+    },
+    {
+      "q": "ما هو 'الغور' الذي ذكر في السورة؟",
+      "options": ["ما ينقص من الأرض", "ما يزيد من الأرض", "ما يعلو من الأرض", "ما يسطح من الأرض"],
+      "correct": "ما ينقص من الأرض"
+    },
+    {
+      "q": "ما هو 'الفضل' الذي ينزله الله؟",
+      "options": ["المطر", "النور", "الرياح", "الرحمة"],
+      "correct": "المطر"
+    },
+    {
+      "q": "ما معنى 'فأصبحت صعيداً زلقاً'؟",
+      "options": ["أرضاً ملساء لا نبات فيها", "أرضاً خصبة", "أرضاً جبلية", "أرضاً رملية"],
+      "correct": "أرضاً ملساء لا نبات فيها"
+    },
+    {
+      "q": "ما هو 'الميزان' الذي ذكر في السورة؟",
+      "options": ["العدل", "الميزان الحقيقي", "ميزان الأعمال", "ميزان الأجسام"],
+      "correct": "العدل"
+    },
+    {
+      "q": "ما معنى 'فلا تطغوا في الميزان'؟",
+      "options": ["لا تجوروا في العدل", "لا تكثروا في الوزن", "تقللوا في الوزن", "تعدلوا في الوزن"],
+      "correct": "لا تجوروا في العدل"
+    },
+    {
+      "q": "ما معنى 'وأقيموا الوزن بالقسط'؟",
+      "options": ["أعدلوا في الوزن", "أكثروا في الوزن", "أقلوا في الوزن", "اخطئوا في الوزن"],
+      "correct": "أعدلوا في الوزن"
+    },
+    {
+      "q": "ما معنى 'ولا تخسروا الميزان'؟",
+      "options": ["لا تنقصوا الوزن", "لا تزيدوا الوزن", "لا تعدلوا الوزن", "لا تكترثوا بالوزن"],
+      "correct": "لا تنقصوا الوزن"
+    },
+    {
+      "q": "ما هي 'الأرض' التي وضعها للأنام؟",
+      "options": ["الأرض التي جعلها صالحة للعيش", "الأرض التي خلقها", "الأرض التي دمرها", "الأرض التي سخرها"],
+      "correct": "الأرض التي جعلها صالحة للعيش"
+    },
+    {
+      "q": "ما معنى 'فيها فاكهة والنخل ذات الأكمام'؟",
+      "options": ["النخيل ذات الأوعية", "النخيل ذات السعف", "النخيل ذات الثمار", "النخيل ذات الجذوع"],
+      "correct": "النخيل ذات الأوعية"
+    },
+    {
+      "q": "ما هي 'الحب' التي ذكرت في السورة؟",
+      "options": ["الحبوب كالقمح والشعير", "المحبة", "الحبور", "الحبابة"],
+      "correct": "الحبوب كالقمح والشعير"
+    },
+    {
+      "q": "ما هي 'الرطب' التي ذكرت في السورة؟",
+      "options": ["التمر", "العنب", "التين", "الزيتون"],
+      "correct": "التمر"
+    },
+    {
+      "q": "ما معنى 'والنخل باسقات'؟",
+      "options": ["النخيل الطوال", "النخيل القصيرة", "النخيل المثمرة", "النخيل اليابسة"],
+      "correct": "النخيل الطوال"
+    },
+    {
+      "q": "ما معنى 'لها طلع نضيد'؟",
+      "options": ["طلع متراكب بعضه فوق بعض", "طلع متفرق", "طلع قليل", "طلع كثير"],
+      "correct": "طلع متراكب بعضه فوق بعض"
+    },
+    {
+      "q": "ما هو 'الرزق' الذي ذكر في السورة؟",
+      "options": ["ما يرزق الله العباد", "المال", "الطعام", "الشراب"],
+      "correct": "ما يرزق الله العباد"
+    },
+    {
+      "q": "ما معنى 'فتبارك الله أحسن الخالقين'؟",
+      "options": ["تعالى الله عن كل نقص", "تبارك الله في خلقه", "تبارك الله في رزقه", "تبارك الله في ملكه"],
+      "correct": "تعالى الله عن كل نقص"
+    },
+    {
+      "q": "ما معنى 'يعلم ما يلج في الأرض'؟",
+      "options": ["يعلم ما يدخل في الأرض", "يعلم ما يخرج من الأرض", "يعلم ما على الأرض", "يعلم ما تحت الأرض"],
+      "correct": "يعلم ما يدخل في الأرض"
+    },
+    {
+      "q": "ما معنى 'وما يخرج منها'؟",
+      "options": ["وما يخرج من الأرض", "وما يدخل في الأرض", "وما على الأرض", "وما تحت الأرض"],
+      "correct": "وما يخرج من الأرض"
+    },
+    {
+      "q": "ما معنى 'وما ينزل من السماء'؟",
+      "options": ["وما ينزل من المطر", "وما يصعد إلى السماء", "وما في السماء", "وما حول السماء"],
+      "correct": "وما ينزل من المطر"
+    },
+    {
+      "q": "ما معنى 'وما يعرج فيها'؟",
+      "options": ["وما يصعد إلى السماء", "وما ينزل من السماء", "وما في السماء", "وما حول السماء"],
+      "correct": "وما يصعد إلى السماء"
+    },
+    {
+      "q": "ما معنى 'وهو الرحيم الغفور'؟",
+      "options": ["وهو الرحيم الغفور", "وهو القوي العزيز", "وهو العليم الحكيم", "وهو السميع البصير"],
+      "correct": "وهو الرحيم الغفور"
+    },
+    {
+      "q": "ما معنى 'والذين كفروا بما أنزل ربهم'؟",
+      "options": ["والذين كفروا بالقرآن", "والذين كفروا بالتوراة", "والذين كفروا بالإنجيل", "والذين كفروا بالزبور"],
+      "correct": "والذين كفروا بالقرآن"
+    },
+    {
+      "q": "ما معنى 'أولئك لهم عذاب شديد'؟",
+      "options": ["أولئك لهم عذاب شديد", "أولئك لهم مغفرة", "أولئك لهم أجر", "أولئك لهم رحمة"],
+      "correct": "أولئك لهم عذاب شديد"
+    },
+    {
+      "q": "ما معنى 'وأولئك هم الشر الد'؟",
+      "options": ["وأولئك هم الشر الكبير", "وأولئك هم الخير", "وأولئك هم الصلاح", "وأولئك هم الهدى"],
+      "correct": "وأولئك هم الشر الكبير"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الخامس
+                // بداية أسئلة الفصل السادس
+                {
+                    id: 6,
+                    silver: [
+                        { q: "ما هو أسرع حيوان على وجه الأرض؟", options: ["الغزال", "الفهد", "الأسد", "الحصان"], correct: "الفهد" }
+                    ],
+                    gold: [
+                        { q: "ما هو الكوكب الذي يشتهر بحلقاته؟", options: ["المشتري", "زحل", "نبتون", "أورانوس"], correct: "زحل" }
+                    ],
+                    diamond: [
+                        { q: "ما هي المدينة التي يقع فيها برج إيفل؟", options: ["لندن", "روما", "باريس", "برلين"], correct: "باريس" }
+                    ]
+                },
+                // نهاية أسئلة الفصل السادس
+                // بداية أسئلة الفصل السابع
+                {
+                    id: 7,
+                    silver: [
+                        { q: "ما هو أكبر صحراء حارة في العالم؟", options: ["صحراء غوبي", "الصحراء الكبرى", "صحراء أتاكاما", "صحراء موهافي"], correct: "الصحراء الكبرى" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة روسيا؟", options: ["كييف", "سان بطرسبرج", "موسكو", "فارنا"], correct: "موسكو" }
+                    ],
+                    diamond: [
+                        { q: "من هو أول رئيس للولايات المتحدة الأمريكية؟", options: ["توماس جيفرسون", "جورج واشنطن", "أبراهام لينكولن", "جون آدامز"], correct: "جورج واشنطن" }
+                    ]
+                },
+                // نهاية أسئلة الفصل السابع
+                // بداية أسئلة الفصل الثامن
+                {
+                    id: 8,
+                    silver: [
+                        { q: "ما هو أكبر محيط في العالم؟", options: ["المحيط الهندي", "المحيط الأطلسي", "المحيط الهادئ", "المحيط المتجمد الجنوبي"], correct: "المحيط الهادئ" }
+                    ],
+                    gold: [
+                        { q: "ما هو أكبر حيوان بري على وجه الأرض؟", options: ["الفيل الأفريقي", "الزرافة", "وحيد القرن", "الدب البني"], correct: "الفيل الأفريقي" }
+                    ],
+                    diamond: [
+                        { q: "من هو مؤلف رواية 'البؤساء'؟", options: ["فيكتور هوغو", "تشارلز ديكنز", "ليو تولستوي", "ويليام شكسبير"], correct: "فيكتور هوغو" }
+                    ]
+                },
+                // نهاية أسئلة الفصل الثامن
+                // بداية أسئلة الفصل التاسع
+                {
+                    id: 9,
+                    silver: [
+                        { q: "ما هي عاصمة البرازيل؟", options: ["ريو دي جانيرو", "ساو باولو", "برازيليا", "ليما"], correct: "برازيليا" }
+                    ],
+                    gold: [
+                        { q: "ما هو العنصر الكيميائي الذي يرمز له بالرمز Au؟", options: ["الفضة", "الذهب", "النحاس", "الحديد"], correct: "الذهب" }
+                    ],
+                    diamond: [
+                        { q: "ما هو الحيوان الذي يمكنه أن يعيش بدون رأس لأسابيع؟", options: ["الضفدع", "الصرصور", "السحلية", "النمل"], correct: "الصرصور" }
+                    ]
+                },
+                // نهاية أسئلة الفصل التاسع
+                // بداية أسئلة الفصل العاشر
+                {
+                    id: 10,
+                    silver: [
+                        { q: "ما هو أقرب نجم إلى الأرض بعد الشمس؟", options: ["الشعرى اليمانية", "ألفا سنتوري", "القوس", "الدبران"], correct: "ألفا سنتوري" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة اليونان؟", options: ["أثينا", "روما", "برلين", "فيينا"], correct: "أثينا" }
+                    ],
+                    diamond: [
+                        { q: "ما هي أكبر جزيرة في العالم؟", options: ["مدغشقر", "جرينلاند", "بورنيو", "نيو غينيا"], correct: "جرينلاند" }
+                    ]
+                }
+                // نهاية أسئلة الفصل العاشر
+            ];
+
+            let questions = {};
+
+            const playSound = (audioElement) => {
+                if (soundsEnabled) {
+                    audioElement.play();
+                }
+            };
+
+            const showMessageModal = (message) => {
+                modalMessage.textContent = message;
+                messageModal.style.display = "block";
+            };
+
+            window.hideMessageModal = () => {
+                messageModal.style.display = "none";
+            };
+
+            window.hideLifelineModal = () => {
+                lifelineModal.style.display = "none";
+            };
+            
+            const showRandomSurprise = (callback) => {
+                const availableIndices = surpriseContent.map((_, i) => i).filter(i => !usedSurpriseContentIndices.has(i));
+                if (availableIndices.length === 0) {
+                    usedSurpriseContentIndices.clear();
+                    availableIndices.push(...surpriseContent.map((_, i) => i));
+                }
+
+                const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+                const selectedContent = surpriseContent[randomIndex];
+                usedSurpriseContentIndices.add(randomIndex);
+
+                surpriseContentEl.innerHTML = '';
+                if (selectedContent.type === 'image') {
+                    const img = document.createElement('img');
+                    img.src = selectedContent.image;
+                    img.alt = selectedContent.content;
+                    img.className = "rounded-lg mb-4 max-w-full h-auto";
+                    surpriseContentEl.appendChild(img);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                } else if (selectedContent.type === 'story') {
+                    const h3 = document.createElement('h3');
+                    h3.textContent = selectedContent.title;
+                    h3.className = "text-2xl font-bold mb-2";
+                    surpriseContentEl.appendChild(h3);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                else {
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                
+                surpriseModal.style.display = "block";
+                window.hideSurpriseModal = () => {
+                    surpriseModal.style.display = "none";
+                    if (callback) {
+                        callback();
+                    }
+                };
+            };
+
+            soundToggleBtn.onclick = () => {
+                soundsEnabled = !soundsEnabled;
+                soundToggleBtn.textContent = soundsEnabled ? 'إيقاف الصوت' : 'تشغيل الصوت';
+                if (!soundsEnabled) {
+                    soundCorrect.pause();
+                    soundIncorrect.pause();
+                    soundTransition.pause();
+                }
+            };
+
+            const shuffleArray = (array) => {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            };
+
+            const getQuestionsForStage = () => {
+                const allQuestions = questions[currentStage];
+                const availableQuestions = allQuestions.filter((q, index) => !questionsUsed.has(currentStage + index));
+                
+                if (availableQuestions.length === 0) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                } else if (availableQuestions.length < stages[currentStage].questionsCount) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                }
+                
+                return shuffleArray(availableQuestions).slice(0, stages[currentStage].questionsCount);
+            };
+
+            window.startGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                currentStage = 'silver';
+                totalScore = 0;
+                wrongAttempts = 0;
+                questionsUsed = new Set();
+                showStageIntro();
+            };
+
+            window.startTrueFalseGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+
+                if (allQuestions.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                
+                trueFalseScore = 0;
+                trueFalseIndex = 0;
+                currentTrueFalseQuestions = [];
+                
+                allQuestions.forEach(q => {
+                    const isTrue = Math.random() < 0.5;
+                    let statement = q.q;
+                    let answer = isTrue;
+
+                    if (isTrue) {
+                        statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + q.correct : q.q + " " + q.correct;
+                    } else {
+                        const wrongOptions = q.options.filter(opt => opt !== q.correct);
+                        if (wrongOptions.length > 0) {
+                            const wrongAnswer = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+                            statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + wrongAnswer : q.q + " " + wrongAnswer;
+                        } else {
+                            statement = `هل ${q.q}؟ الجواب خطأ.`;
+                        }
+                    }
+
+                    currentTrueFalseQuestions.push({
+                        statement: statement,
+                        isCorrect: isTrue,
+                        originalQuestion: q
+                    });
+                });
+
+                shuffleArray(currentTrueFalseQuestions);
+                
+                generateTrueFalseQuestion();
+            };
+
+            window.startPuzzleGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+                
+                if (allQuestions.length < 3) {
+                    showMessageModal("يجب أن يحتوي الفصل على 3 أسئلة على الأقل لبدء هذه المسابقة.");
+                    return;
+                }
+                
+                puzzleLevel = 1;
+                puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                puzzleScore = 0;
+                answeredQuestionIndices = new Set();
+                currentUsedButtons = [];
+                generatePuzzleGame();
+            };
+            
+            const getPuzzleAnswerLength = (answer) => {
+                if (!answer) return 0;
+                return answer.replace(/\s/g, '').length;
+            };
+            
+            const advancePuzzleLevel = () => {
+                puzzleLevel++;
+                if (puzzleLevel > 3) {
+                    showPuzzleScore();
+                } else {
+                    const allQuestions = [
+                        ...questions.silver,
+                        ...questions.gold,
+                        ...questions.diamond
+                    ];
+                    
+                    puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                    answeredQuestionIndices = new Set();
+                    currentUsedButtons = [];
+                    generatePuzzleGame();
+                }
+            };
+
+
+            window.generatePuzzleGame = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center w-full p-8 puzzle-game-container">
+                        <div class="flex flex-col md:flex-row justify-between w-full mb-6">
+                            <div class="flex flex-col items-center justify-center space-y-2 mb-4 md:mb-0">
+                                <span class="text-xl font-bold text-gray-400">عدد حروف الجواب</span>
+                                <div id="answer-lengths" class="flex flex-col items-center space-y-2">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end space-y-2">
+                                <span class="text-xl font-bold text-gray-400">الأسئلة</span>
+                                <div id="question-list" class="space-y-2 text-right">
+                                    ${puzzleQuestions.map((q, i) => `
+                                        <p class="text-lg text-white" id="q-${i}">
+                                            ${i + 1}. ${q.q}
+                                        </p>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex w-full mt-4 items-center justify-center space-x-4">
+                            <button id="check-btn" class="check-btn">تحقق</button>
+                            <input type="text" id="user-input" readonly placeholder="اكتب إجابتك هنا" class="puzzle-answer-box w-full max-w-lg">
+                        </div>
+
+                        <div class="flex w-full justify-center space-x-4 mt-2">
+                            <button id="undo-btn" class="btn-undo bg-gray-500 hover:bg-gray-600">تراجع</button>
+                            <button id="space-btn" class="space-btn">مسافة</button>
+                        </div>
+                        
+                        <div id="segments-container" class="segments-container">
+                        </div>
+
+                        <p id="message-area" class="text-red-400 mt-4 font-bold"></p>
+
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+
+                const segmentsContainer = document.getElementById('segments-container');
+                let allSegments = [];
+                puzzleQuestions.forEach(q => {
+                    const words = q.correct.split(' ');
+                    words.forEach(word => {
+                        allSegments.push(...generateRandomSegments(word));
+                    });
+                });
+                
+                shuffleArray(allSegments).forEach((segment, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'letter-btn';
+                    btn.textContent = segment;
+                    btn.dataset.index = index;
+                    segmentsContainer.appendChild(btn);
+                });
+
+                const userInput = document.getElementById('user-input');
+                const letterBtns = segmentsContainer.querySelectorAll('.letter-btn');
+
+                letterBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        userInput.value += btn.textContent;
+                        btn.classList.add('used');
+                        currentUsedButtons.push(btn);
+                    });
+                });
+
+                document.getElementById('check-btn').onclick = checkPuzzleAnswers;
+                document.getElementById('undo-btn').onclick = undoLastMove;
+                document.getElementById('space-btn').onclick = () => {
+                    userInput.value += ' ';
+                };
+                updatePuzzleUI();
+            };
+            
+            window.undoLastMove = () => {
+                if (currentUsedButtons.length > 0) {
+                    const lastUsed = currentUsedButtons.pop();
+                    const userInput = document.getElementById('user-input');
+                    userInput.value = userInput.value.slice(0, -lastUsed.textContent.length);
+                    lastUsed.classList.remove('used');
+                }
+            };
+
+            const resetPuzzleButtons = () => {
+                currentUsedButtons.forEach(btn => btn.classList.remove('used'));
+                currentUsedButtons = [];
+            };
+
+            const generateRandomSegments = (word) => {
+                if (!word) return [];
+                const segments = [];
+                let i = 0;
+                while (i < word.length) {
+                    const segmentLength = Math.min(Math.floor(Math.random() * 3) + 1, word.length - i);
+                    segments.push(word.substring(i, i + segmentLength));
+                    i += segmentLength;
+                }
+                return segments;
+            };
+
+            const updatePuzzleUI = () => {
+                const answerLengthsEl = document.getElementById('answer-lengths');
+                answerLengthsEl.innerHTML = '';
+                puzzleQuestions.forEach((q, i) => {
+                    const el = document.createElement('div');
+                    el.className = 'status-box';
+                    if (answeredQuestionIndices.has(i)) {
+                        el.textContent = "صح";
+                        el.classList.add('correct');
+                        el.classList.remove('incorrect');
+                    } else {
+                        el.textContent = getPuzzleAnswerLength(q.correct);
+                        el.classList.remove('correct');
+                        el.classList.remove('incorrect');
+                    }
+                    answerLengthsEl.appendChild(el);
+                });
+            };
+
+            const checkPuzzleAnswers = () => {
+                const userInput = document.getElementById('user-input');
+                const messageArea = document.getElementById('message-area');
+                
+                const trimmedInput = userInput.value.trim();
+                
+                let matchedIndex = -1;
+
+                puzzleQuestions.forEach((q, i) => {
+                    if (trimmedInput === q.correct && !answeredQuestionIndices.has(i)) {
+                        matchedIndex = i;
+                    }
+                });
+                
+                userInput.value = "";
+                
+                if (matchedIndex !== -1) {
+                    puzzleScore += 100;
+                    answeredQuestionIndices.add(matchedIndex);
+                    playSound(soundCorrect);
+                    messageArea.textContent = "إجابة صحيحة!";
+                    messageArea.className = "text-green-400 mt-4 font-bold";
+                    
+                    updatePuzzleUI();
+                    
+                    currentUsedButtons.forEach(btn => btn.classList.add('used'));
+                    currentUsedButtons = [];
+                    
+                    if (answeredQuestionIndices.size === puzzleQuestions.length) {
+                        showMessageModal("أحسنت! جميع الإجابات صحيحة! سيتم الانتقال للمرحلة التالية.");
+                        setTimeout(advancePuzzleLevel, 2000);
+                    }
+                } else {
+                    playSound(soundIncorrect);
+                    messageArea.textContent = "إجابة خاطئة. حاول مرة أخرى.";
+                    messageArea.className = "text-red-400 mt-4 font-bold";
+                    resetPuzzleButtons();
+                }
+            };
+            
+            window.showPuzzleScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع تركيب الكلمات: <span class="text-3xl font-bold text-yellow-400">${puzzleScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+
+            window.generateTrueFalseQuestion = () => {
+                if (trueFalseIndex >= currentTrueFalseQuestions.length) {
+                    showTrueFalseScore();
+                    return;
+                }
+                
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 w-full">
+                        <h1 class="text-2xl font-bold mb-4">صح أم خطأ</h1>
+                        <p class="text-lg text-gray-400 mb-2">السؤال ${trueFalseIndex + 1} من ${currentTrueFalseQuestions.length}</p>
+                        <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right mb-6">
+                            <p class="text-xl font-semibold text-white">${q.statement}</p>
+                        </div>
+                        <div class="flex justify-center w-full space-x-4">
+                            <button class="btn-start bg-green-600 hover:bg-green-700" onclick="handleTrueFalseAnswer(true)">صح</button>
+                            <button class="btn-start bg-red-600 hover:bg-red-700" onclick="handleTrueFalseAnswer(false)">خطأ</button>
+                        </div>
+                        <p class="text-xl mt-4">النقاط: ${trueFalseScore}</p>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+            };
+
+            window.handleTrueFalseAnswer = (userAnswer) => {
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                const isCorrectAnswer = (userAnswer === q.isCorrect);
+
+                if (isCorrectAnswer) {
+                    trueFalseScore += 100;
+                    playSound(soundCorrect);
+                    showMessageModal("إجابة صحيحة! أحسنت.");
+                } else {
+                    playSound(soundIncorrect);
+                    showMessageModal("إجابة خاطئة. حاول مرة أخرى!");
+                }
+                
+                trueFalseIndex++;
+                setTimeout(() => {
+                    hideMessageModal();
+                    generateTrueFalseQuestion();
+                }, 1500);
+            };
+
+            window.showTrueFalseScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع صح/خطأ: <span class="text-3xl font-bold text-yellow-400">${trueFalseScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+            window.showStageIntro = () => {
+                playSound(soundTransition);
+                const stageData = stages[currentStage];
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                        <div class="stage-title intro-text-silver">${stageData.title}</div>
+                        <p class="text-lg text-center mt-4 intro-desc-silver">
+                            سيتم طرح ${stageData.questionsCount} أسئلة في هذه المرحلة. كل سؤال صحيح يضيف ${stageData.points} نقطة. لديك ${stageData.time} ثانية للإجابة.
+                        </p>
+                        <button class="btn-start mt-6" onclick="startCurrentStage()">ابدأ التحدي</button>
+                    </div>
+                `;
+                app.className = `container ${stageData.className}`;
+            };
+
+            window.startCurrentStage = () => {
+                currentQuestionSet = getQuestionsForStage();
+                let currentQuestionIndex = 0;
+
+                const displayQuestion = () => {
+                    if (currentQuestionIndex >= currentQuestionSet.length) {
+                        endStage();
+                        return;
+                    }
+
+                    const questionData = currentQuestionSet[currentQuestionIndex];
+                    const shuffledOptions = shuffleArray([...questionData.options]);
+                    
+                    app.innerHTML = `
+                        <div class="game-info">
+                            <span class="info-item">النقاط: ${totalScore}</span>
+                            <span class="info-item">السؤال ${currentQuestionIndex + 1} من ${currentQuestionSet.length}</span>
+                            <span class="info-item">محاولات خاطئة: ${wrongAttempts}/3</span>
+                        </div>
+                        <div id="timer" class="timer"></div>
+                        <div class="question-text">${questionData.q}</div>
+                        <div class="flex flex-col w-full space-y-4">
+                            ${shuffledOptions.map(option => `
+                                <button class="btn-option" data-answer="${option}">${option}</button>
+                            `).join('')}
+                        </div>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+                
+                const timerElement = document.getElementById('timer');
+                let timeLeft = stages[currentStage].time;
+                timerElement.textContent = `الوقت: ${timeLeft}`;
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerElement.textContent = `الوقت: ${timeLeft}`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        handleAnswer(null, questionData); 
+                    }
+                }, 1000);
+
+                document.querySelectorAll('.btn-option').forEach(button => {
+                    button.onclick = (event) => handleAnswer(event.target.dataset.answer, questionData);
+                });
+            };
+
+            const handleAnswer = (userAnswer, questionData) => {
+                clearInterval(timerInterval);
+                const isCorrect = userAnswer === questionData.correct;
+                const buttons = document.querySelectorAll('.btn-option');
+                
+                buttons.forEach(button => {
+                    if (button.dataset.answer === questionData.correct) {
+                        button.classList.add('correct');
+                    } else if (button.dataset.answer === userAnswer) {
+                        button.classList.add('incorrect');
+                    }
+                    button.disabled = true;
+                });
+                
+                if (isCorrect) {
+                    totalScore += stages[currentStage].points;
+                    playSound(soundCorrect);
+                } else {
+                    wrongAttempts++;
+                    playSound(soundIncorrect);
+                }
+                
+                if(wrongAttempts >= 3) {
+                    setTimeout(() => {
+                        showMessageModal('للأسف، لقد استنفدت عدد المحاولات المتاحة. سيتم إعادة اللعبة بأسئلة جديدة.');
+                        wrongAttempts = 0;
+                        setTimeout(startGame, 2000);
+                    }, 1000);
+                    return;
+                }
+
+                const questionIndex = questions[currentStage].findIndex(q => q.q === questionData.q);
+                questionsUsed.add(currentStage + questionIndex);
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < currentQuestionSet.length) {
+                        displayQuestion();
+                    } else {
+                        endStage();
+                    }
+                }, 2000);
+            };
+
+            window.endStage = () => {
+                const proceed = () => {
+                    if (currentStage === 'silver') {
+                        currentStage = 'gold';
+                        showStageIntro();
+                    } else if (currentStage === 'gold') {
+                        currentStage = 'diamond';
+                        showStageIntro();
+                    } else {
+                        showFinalScore();
+                    }
+                };
+                showRandomSurprise(proceed);
+            };
+
+            displayQuestion();
+        };
+
+        window.showFinalScore = () => {
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">النتيجة النهائية</div>
+                    <p class="text-xl mt-4">مجموع نقاطك هو: <span class="text-3xl font-bold text-yellow-400">${totalScore}</span></p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+            app.className = `container stage-silver`;
+        };
+
+        window.showChapterSelection = () => {
+            clearInterval(timerInterval);
+            currentChapterId = null;
+            app.innerHTML = `
+                <div class="flex flex-col items-center w-full p-8">
+                    <div class="flex items-center space-x-2 text-center mb-4">
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                        <h1 class="text-4xl font-bold text-blue-500">الموسوعة التعليمية في التربية الاسلامية رابع اعدادي</h1>
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-4">اختر فصلاً للعب</h1>
+                    <div class="chapter-grid">
+                        ${chapters.map(chapter => `
+                            <div class="chapter-card chapter-card-${chapter.id}" onclick="selectChapter(${chapter.id})">
+                                ${chapter.name}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            app.className = `container`;
+        };
+
+        window.selectChapter = (chapterId) => {
+            currentChapterId = chapterId;
+            loadQuestionsForChapter(chapterId);
+            const chapterName = chapters.find(c => c.id === chapterId).name;
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                    <h1 class="text-4xl font-bold mb-4">${chapterName}</h1>
+                    <p class="text-lg text-center mb-6" id="status-message">
+                        تم تحميل الأسئلة. اضغط على "ابدأ اللعبة" للمتابعة.
+                    </p>
+                    
+                    <div class="json-input-container w-full mt-8">
+                        <label for="json-file-input" class="block mb-2 text-white">تحميل أسئلة من ملف JSON لهذا الفصل:</label>
+                        <input type="file" id="json-file-input" accept=".json" class="w-full">
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 mt-6">
+                        <button id="btn-start-game" class="btn-start" onclick="startGame()">ابدأ التحدي</button>
+                        <button class="btn-start bg-blue-600 hover:bg-blue-700" onclick="startTrueFalseGame()">صح أم خطأ</button>
+                        <button class="btn-start bg-purple-600 hover:bg-purple-700" onclick="showEncyclopedia()">موسوعة الأسئلة والأجوبة</button>
+                        <button class="btn-start bg-green-600 hover:bg-green-700" onclick="startPuzzleGame()">تركيب الكلمات</button>
+                        <button class="btn-start bg-yellow-600 hover:bg-yellow-700" onclick="startMillionaireGame()">من سيربح المليون</button>
+                    </div>
+                    
+                    <button class="btn-back mt-4 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            app.className = `container`;
+            document.getElementById('json-file-input').addEventListener('change', handleJsonUpload);
+        };
+
+        window.showEncyclopedia = () => {
+            if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                showMessageModal("لا توجد أسئلة لعرضها في الموسوعة. يرجى تحميل ملف JSON أولاً.");
+                return;
+            }
+            encyclopediaQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            encyclopediaIndex = 0;
+            displayEncyclopediaQuestion();
+        };
+
+        const displayEncyclopediaQuestion = () => {
+            if (encyclopediaQuestions.length === 0) {
+                showMessageModal("لا توجد أسئلة في هذا الفصل.");
+                showChapterSelection();
+                return;
+            }
+            const q = encyclopediaQuestions[encyclopediaIndex];
+            const stageData = stages[q.stage];
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 rounded-lg w-full">
+                    <h1 class="text-2xl font-bold mb-2 text-center">السؤال ${encyclopediaIndex + 1} من ${encyclopediaQuestions.length}</h1>
+                    <p class="text-lg text-gray-400 mb-4">${stageData.title}</p>
+                    <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right">
+                        <p class="text-xl font-semibold mb-4">${q.q}</p>
+                        <p class="text-lg font-medium text-green-400">الإجابة: <span class="text-white">${q.correct}</span></p>
+                    </div>
+                    <div class="flex justify-between w-full mt-6 space-x-4">
+                        <button id="prevBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="prevQuestion()">السابق</button>
+                        <button id="nextBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="nextQuestion()">التالي</button>
+                    </div>
+                    <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            
+            document.getElementById('prevBtn').disabled = encyclopediaIndex === 0;
+            document.getElementById('nextBtn').disabled = encyclopediaIndex === encyclopediaQuestions.length - 1;
+        };
+
+        window.nextQuestion = () => {
+            if (encyclopediaIndex < encyclopediaQuestions.length - 1) {
+                encyclopediaIndex++;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        window.prevQuestion = () => {
+            if (encyclopediaIndex > 0) {
+                encyclopediaIndex--;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        const loadQuestionsForChapter = (chapterId) => {
+            const chapterData = defaultQuestions.find(c => c.id === chapterId);
+            if (chapterData) {
+                questions.silver = chapterData.silver;
+                questions.gold = chapterData.gold;
+                questions.diamond = chapterData.diamond;
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'تم تحميل الأسئلة الافتراضية للفصل.';
+                }
+            } else {
+                questions = { silver: [], gold: [], diamond: [] };
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'لا توجد أسئلة لهذا الفصل. يمكنك رفع أسئلة جديدة.';
+                }
+            }
+            
+            const localStorageKey = `questions_chapter_${chapterId}`;
+            const localQuestions = localStorage.getItem(localStorageKey);
+            
+            if (localQuestions) {
+                try {
+                    questions = JSON.parse(localQuestions);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'تم تحميل الأسئلة من الذاكرة المحلية بنجاح.';
+                    }
+                } catch (e) {
+                    console.error("Error parsing localStorage data, using default questions.", e);
+                    localStorage.removeItem(localStorageKey);
+                    questions = defaultQuestions.find(c => c.id === chapterId);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'حدث خطأ في تحميل الأسئلة. سيتم استخدام الأسئلة الافتراضية.';
+                    }
+                }
+            }
+        };
+
+        window.handleJsonUpload = (event) => {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    if (!json.silver || !json.gold || !json.diamond) {
+                        showMessageModal('الملف غير صالح. يرجى التأكد من أنه يحتوي على مراحل "silver", "gold", و"diamond".');
+                        return;
+                    }
+                    
+                    questions.silver = json.silver;
+                    questions.gold = json.gold;
+                    questions.diamond = json.diamond;
+                    const localStorageKey = `questions_chapter_${currentChapterId || 'new'}`;
+                    localStorage.setItem(localStorageKey, JSON.stringify(questions));
+                    showMessageModal('تم تحميل الأسئلة وحفظها في جهازك بنجاح!');
+                    
+                    if (currentChapterId) {
+                        selectChapter(currentChapterId);
+                    }
+                } catch (error) {
+                    showMessageModal('حدث خطأ في قراءة ملف JSON. يرجى التأكد من أن التنسيق صحيح.');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.startMillionaireGame = () => {
+            if (!currentChapterId) {
+                showMessageModal("الرجاء اختيار فصل أولاً!");
+                return;
+            }
+            const allQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            
+            if (allQuestions.length < 15) {
+                showMessageModal("يجب أن يحتوي الفصل على 15 سؤالاً على الأقل لبدء هذه المسابقة.");
+                return;
+            }
+
+            millionaireQuestions = shuffleArray(allQuestions).slice(0, 15);
+            millionaireQuestionIndex = 0;
+            millionaireCurrentAmount = 0;
+            safeAmount = 0;
+            used5050 = false;
+            usedCallFriend = false;
+            usedAudience = false;
+            isQuestionLocked = false;
+            displayMillionaireQuestion();
+        };
+
+        const displayMillionaireQuestion = () => {
+            if (millionaireQuestionIndex >= millionaireQuestions.length) {
+                endMillionaireGame("win");
+                return;
+            }
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const shuffledOptions = shuffleArray([...questionData.options]);
+            const questionNumber = millionaireQuestionIndex + 1;
+            millionaireCurrentAmount = parseInt(millionaireAmounts[millionaireQuestionIndex].replace(/,/g, ''));
+
+            app.innerHTML = `
+                <div class="millionaire-container flex-grow flex flex-col justify-between">
+                    <div class="flex justify-between items-center w-full mb-4">
+                        <div class="flex gap-4">
+                            <button id="help5050" class="millionaire-help-icon text-white ${used5050 ? 'used' : ''}">50:50</button>
+                            <button id="helpCall" class="millionaire-help-icon text-white ${usedCallFriend ? 'used' : ''}"><i class="fas fa-phone"></i></button>
+                            <button id="helpAudience" class="millionaire-help-icon text-white ${usedAudience ? 'used' : ''}"><i class="fas fa-users"></i></button>
+                        </div>
+                        <ul class="millionaire-level-list">
+                            ${millionaireAmounts.reverse().map((amount, index) => {
+                                const level = 15 - index;
+                                let className = '';
+                                if (questionNumber === level) className = 'bg-yellow-400 text-black font-bold';
+                                if (level === 5 || level === 10 || level === 15) className += ' border-b-2 border-white';
+                                return `<li class="${className}">${level}. ${amount}</li>`;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="millionaire-question-box">${questionData.q}</div>
+
+                    <div class="millionaire-options grid grid-cols-2 gap-4">
+                        ${shuffledOptions.map((option, index) => `
+                            <button id="option${index}" class="millionaire-option-btn text-white" data-answer="${option}">${option}</button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex justify-between items-center mt-6">
+                        <button id="withdrawBtn" class="btn-back bg-gray-600 hover:bg-gray-700">انسحاب</button>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                </div>
+            `;
+            
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const optionBtns = document.querySelectorAll('.millionaire-option-btn');
+
+            withdrawBtn.onclick = () => {
+                const finalAmount = millionaireQuestionIndex > 0 ? millionaireAmounts[millionaireQuestionIndex - 1] : "0";
+                endMillionaireGame("withdraw", finalAmount);
+            };
+
+            optionBtns.forEach(btn => {
+                btn.onclick = () => {
+                    handleMillionaireAnswer(btn.dataset.answer, questionData);
+                };
+            });
+            
+            // Help buttons
+            document.getElementById('help5050').onclick = use5050;
+            document.getElementById('helpCall').onclick = useCallFriend;
+            document.getElementById('helpAudience').onclick = useAudience;
+        };
+
+        const handleMillionaireAnswer = (userAnswer, questionData) => {
+            const isCorrect = userAnswer === questionData.correct;
+            const buttons = document.querySelectorAll('.millionaire-option-btn');
+            
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === questionData.correct) {
+                    button.classList.add('correct');
+                } else if (button.dataset.answer === userAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                playSound(soundCorrect);
+                if (millionaireQuestionIndex === 4 || millionaireQuestionIndex === 9 || millionaireQuestionIndex === 14) {
+                    safeAmount = millionaireAmounts[millionaireQuestionIndex];
+                }
+                setTimeout(() => {
+                    millionaireQuestionIndex++;
+                    displayMillionaireQuestion();
+                }, 2000);
+            } else {
+                playSound(soundIncorrect);
+                endMillionaireGame("lose");
+            }
+        };
+
+        const endMillionaireGame = (result, finalAmount = 0) => {
+            let message = "";
+            if (result === "win") {
+                message = "تهانينا! لقد ربحت مليون دولار!";
+            } else if (result === "lose") {
+                message = `للأسف، إجابتك خاطئة. المبلغ الذي حصلت عليه هو ${safeAmount} دولار.`;
+            } else if (result === "withdraw") {
+                message = `لقد انسحبت. مبلغك النهائي هو ${finalAmount} دولار.`;
+            }
+
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">نهاية اللعبة</div>
+                    <p class="text-xl mt-4">${message}</p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+        };
+
+        const use5050 = () => {
+            if (used5050) return;
+            used5050 = true;
+            document.getElementById('help5050').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = Array.from(document.querySelectorAll('.millionaire-option-btn'));
+            const correctOption = options.find(btn => btn.dataset.answer === questionData.correct);
+            const incorrectOptions = options.filter(btn => btn.dataset.answer !== questionData.correct);
+            
+            shuffleArray(incorrectOptions);
+            incorrectOptions[0].style.opacity = '0';
+            incorrectOptions[1].style.opacity = '0';
+        };
+
+        const useCallFriend = () => {
+            if (usedCallFriend) return;
+            usedCallFriend = true;
+            document.getElementById('helpCall').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = shuffleArray([...questionData.options]);
+            const correctOption = questionData.correct;
+            
+            const isCorrectGuess = Math.random() < 0.5;
+            let friendGuess;
+            if (isCorrectGuess) {
+                friendGuess = correctOption;
+            } else {
+                const wrongOptions = options.filter(opt => opt !== correctOption);
+                friendGuess = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+            }
+            
+            lifelineTitle.textContent = "الاتصال بصديق";
+            lifelineBody.innerHTML = `
+                <p>صديقك يقول: "أعتقد أن الإجابة الصحيحة هي: **${friendGuess}**."</p>
+                <p class="mt-2 text-sm text-gray-400">ملاحظة: الصديق قد لا يكون متأكداً بنسبة 100%.</p>
+            `;
+            lifelineModal.style.display = "block";
+        };
+
+        const useAudience = () => {
+            if (usedAudience) return;
+            usedAudience = true;
+            document.getElementById('helpAudience').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = [...questionData.options];
+            const correctOption = questionData.correct;
+            
+            let correctPercentage = 75;
+            if (Math.random() > 0.5) { // 50% chance to have a less helpful audience
+                correctPercentage = Math.floor(Math.random() * 20) + 40; // 40-60%
+            }
+            
+            const total = 100;
+            var remaining = total - correctPercentage;
+            let percentages = {};
+            
+            options.forEach(opt => {
+                if (opt === correctOption) {
+                    percentages[opt] = correctPercentage;
+                } else {
+                    var randomRemaining = Math.floor(Math.random() * remaining);
+                    percentages[opt] = randomRemaining;
+                    remaining -= randomRemaining;
+                }
+            });
+            
+            // Distribute remaining percentage to other options
+            const otherOptions = options.filter(opt => opt !== correctOption);
+            if (otherOptions.length > 0) {
+                percentages[otherOptions[0]] += remaining;
+            }
+
+            let chartHTML = '<ul class="text-right">';
+            options.forEach(opt => {
+                chartHTML += `
+                    <li class="mb-2">
+                        <span class="font-bold">${opt}:</span>
+                        <div class="h-4 bg-blue-500 rounded-md" style="width: ${percentages[opt]}%;"></div>
+                        <span class="text-sm">${percentages[opt]}%</span>
+                    </li>
+                `;
+            });
+            chartHTML += '</ul>';
+            
+            lifelineTitle.textContent = "رأي الجمهور";
+            lifelineBody.innerHTML = chartHTML;
+            lifelineModal.style.display = "block";
+        };
+        
+        showChapterSelection();
+    });
+</script>
+</body>
+</html>
